@@ -1,0 +1,2858 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <meta name="theme-color" content="#C8102E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="NJS Sales 2027" />
+  <meta name="description" content="Sistem Laporan Penjualan 2027 PT Nusantara Jaya Sempurna - Dealer Resmi Honda" />
+  <title>Sistem Laporan Penjualan 2027 — PT Nusantara Jaya Sempurna</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            honda: {
+              red: '#C8102E',
+              dark: '#9B0B22',
+              light: '#FFF1F3',
+            },
+            navy: {
+              900: '#0F172A',
+              800: '#1E293B',
+              700: '#334155',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    /* Custom scrollbar untuk tabel lebar */
+    .table-scroll::-webkit-scrollbar {
+      height: 8px;
+      width: 8px;
+    }
+    .table-scroll::-webkit-scrollbar-track {
+      background: #F1F5F9;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    .table-scroll::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    /* Sticky table header */
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    /* Safe area bottom padding untuk HP modern */
+    .pb-safe {
+      padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+    }
+    @media (min-width: 1024px) {
+      .pb-safe {
+        padding-bottom: 2rem;
+      }
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-red-100 selection:text-red-900">
+
+  <!-- TOAST / MESSAGE BOX (Pengganti alert/confirm sesuai aturan) -->
+  <div id="toastContainer" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- MODAL KONFIRMASI KUSTOM -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 animate-fade-in">
+      <div class="flex items-start gap-3">
+        <div id="confirmIcon" class="w-10 h-10 rounded-xl bg-red-100 text-honda-red flex items-center justify-center shrink-0 font-bold text-lg">!</div>
+        <div class="flex-1">
+          <h3 id="confirmTitle" class="text-base font-bold text-slate-900">Konfirmasi Tindakan</h3>
+          <p id="confirmMessage" class="text-sm text-slate-600 mt-1 leading-relaxed"></p>
+        </div>
+      </div>
+      <div class="mt-6 flex justify-end gap-2.5">
+        <button id="confirmCancelBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">Batal</button>
+        <button id="confirmOkBtn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-honda-red hover:bg-honda-dark transition shadow-xs">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. LAYAR LOGIN & LOCK SCREEN (RBAC + SHA-256 + ANTI-BRUTE) -->
+  <!-- ========================================================= -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-900 via-slate-800 to-red-950 p-4">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200/80">
+      <!-- Header Brand -->
+      <div class="bg-honda-red px-6 py-6 text-white relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10"></div>
+        <div class="flex items-center gap-3 relative z-10">
+          <div class="w-12 h-12 rounded-2xl bg-white text-honda-red flex items-center justify-center font-extrabold text-xl shadow-md">
+            NJS
+          </div>
+          <div>
+            <p class="text-[11px] font-bold tracking-widest uppercase text-red-100">Dealer Resmi Honda</p>
+            <h1 class="text-lg font-extrabold leading-tight">PT Nusantara Jaya Sempurna</h1>
+            <p class="text-xs text-red-100 mt-0.5">Sistem Laporan Penjualan 2027</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Form Login -->
+      <form id="loginForm" class="p-6 space-y-4">
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="text-xs font-semibold text-slate-700">Penyimpanan Terenkripsi AES-256</span>
+          </div>
+          <span class="text-[11px] font-mono text-slate-500">v2027.1</span>
+        </div>
+
+        <div>
+          <label for="loginRole" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Pilih Peran Pengguna (Role)</label>
+          <select id="loginRole" class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 text-sm font-semibold text-slate-900 focus:border-honda-red focus:outline-none focus:ring-2 focus:ring-red-500/20">
+            <option value="OWNER">Owner / Pimpinan (Akses Penuh)</option>
+            <option value="ADMIN">Admin Cabang (Input & Laporan)</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="loginPassword" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">Kata Sandi / PIN Akses</label>
+          <div class="relative">
+            <input id="loginPassword" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi..." class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-3 pr-20 text-sm font-medium text-slate-900 focus:border-honda-red focus:outline-none focus:ring-2 focus:ring-red-500/20" />
+            <button type="button" id="togglePwdVisibility" class="absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 text-xs font-semibold text-slate-500 hover:text-slate-800 rounded-lg bg-slate-100">
+              Lihat
+            </button>
+          </div>
+        </div>
+
+        <div id="loginLockoutBanner" class="hidden rounded-xl bg-red-50 border border-red-200 p-3 text-xs text-red-700 font-medium"></div>
+
+        <button type="submit" id="loginSubmitBtn" class="w-full py-3.5 px-4 rounded-xl bg-honda-red hover:bg-honda-dark text-white font-bold text-sm shadow-lg shadow-red-600/25 transition active:scale-[0.99]">
+          Masuk ke Sistem Penjualan 2027
+        </button>
+
+        <!-- Panduan Kredensial Awal -->
+        <div class="rounded-xl bg-amber-50/90 border border-amber-200 p-3.5 text-xs text-amber-900 space-y-1">
+          <p class="font-bold flex items-center gap-1.5">
+            <span>Kredensial Default Uji Coba Awal:</span>
+          </p>
+          <p>• <span class="font-semibold">Owner:</span> <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono font-bold">owner2027</code></p>
+          <p>• <span class="font-semibold">Admin:</span> <code class="px-1.5 py-0.5 bg-white rounded border border-amber-200 font-mono font-bold">admin2027</code></p>
+          <p class="text-[11px] text-amber-700 pt-1">Segera ubah password di menu <strong>Keamanan</strong> setelah masuk. Password disimpan dalam bentuk hash SHA-256 + salt.</p>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. APLIKASI UTAMA (DASHBOARD, INPUT, LAPORAN, REKAP, DLL)  -->
+  <!-- ========================================================= -->
+  <div id="appShell" class="hidden min-h-screen flex flex-col lg:flex-row">
+
+    <!-- SIDEBAR DESKTOP -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-68 lg:fixed lg:inset-y-0 bg-navy-900 text-slate-200 border-r border-slate-800 z-30">
+      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-honda-red text-white flex items-center justify-center font-extrabold text-base shadow">
+          NJS
+        </div>
+        <div class="min-w-0">
+          <h2 class="text-sm font-extrabold text-white truncate">PT Nusantara Jaya Sempurna</h2>
+          <p class="text-[11px] text-slate-400 truncate">Laporan Penjualan 2027</p>
+        </div>
+      </div>
+
+      <!-- Status Role & Enkripsi -->
+      <div class="px-4 py-3 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <span id="sidebarRoleBadge" class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-500/30">OWNER</span>
+          <p class="text-[11px] text-slate-400 mt-0.5">AES-256 Encrypted</p>
+        </div>
+        <button type="button" onclick="lockApp()" title="Kunci Layar Sekarang" class="p-2 rounded-lg bg-slate-700/70 hover:bg-honda-red text-slate-200 hover:text-white transition text-xs font-semibold">
+          Kunci
+        </button>
+      </div>
+
+      <!-- Menu Navigasi Desktop -->
+      <nav id="desktopNav" class="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
+        <button type="button" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="w-2 h-2 rounded-full bg-current opacity-75"></span>
+          <span>1. Dashboard Penjualan</span>
+        </button>
+        <button type="button" data-tab="input" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="w-2 h-2 rounded-full bg-current opacity-75"></span>
+          <span>2. Input Transaksi</span>
+        </button>
+        <button type="button" data-tab="bulanan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="w-2 h-2 rounded-full bg-current opacity-75"></span>
+          <span>3. Laporan Jan–Des</span>
+        </button>
+        <button type="button" data-tab="rekap" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="w-2 h-2 rounded-full bg-current opacity-75"></span>
+          <span>4. Rekap &amp; Target</span>
+        </button>
+        <button type="button" data-tab="monitor" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="w-2 h-2 rounded-full bg-current opacity-75"></span>
+          <span>5. Monitor &amp; Cek Data</span>
+        </button>
+        <button type="button" data-tab="master" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="w-2 h-2 rounded-full bg-current opacity-75"></span>
+          <span>6. Master &amp; Panduan</span>
+        </button>
+        <button type="button" data-tab="security" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition">
+          <span class="w-2 h-2 rounded-full bg-current opacity-75"></span>
+          <span>7. Keamanan &amp; Audit</span>
+        </button>
+      </nav>
+
+      <div class="p-4 border-t border-slate-800 text-[11px] text-slate-400 space-y-1">
+        <div class="flex justify-between">
+          <span>Fokus Modul:</span>
+          <span class="text-slate-200 font-semibold">Penjualan Only</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Auto-Lock Idle:</span>
+          <span id="sidebarIdleLabel" class="text-emerald-400 font-semibold">15 Menit</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="flex-1 lg:pl-68 flex flex-col min-w-0">
+
+      <!-- TOP HEADER MOBILE & DESKTOP -->
+      <header class="sticky top-0 z-20 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 py-3 lg:px-8 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="lg:hidden w-9 h-9 rounded-xl bg-honda-red text-white flex items-center justify-center font-extrabold text-sm shrink-0">
+            NJS
+          </div>
+          <div class="min-w-0">
+            <h1 id="pageTitle" class="text-base lg:text-lg font-extrabold text-slate-900 truncate">Dashboard Penjualan 2027</h1>
+            <p class="text-[11px] text-slate-500 truncate">PT Nusantara Jaya Sempurna • Fokus Laporan Penjualan</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <!-- Toggle Privasi Laba/HPP untuk Owner saat presentasi -->
+          <button type="button" id="togglePrivacyBtn" onclick="toggleSensitiveMask()" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition" title="Sembunyikan/Tampilkan HPP & Laba Kotor">
+            <span id="privacyBtnText">Sembunyikan HPP/Laba</span>
+          </button>
+
+          <span id="headerRolePill" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-red-50 text-honda-red border border-red-200">
+            OWNER
+          </span>
+
+          <button type="button" onclick="lockApp()" class="lg:hidden px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white hover:bg-slate-800 transition">
+            Kunci
+          </button>
+        </div>
+      </header>
+
+      <!-- MAIN VIEWPORT -->
+      <main class="flex-1 p-4 lg:p-8 pb-safe max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- ======================================================= -->
+        <!-- TAB 1: DASHBOARD PENJUALAN (DASHBOARD OWNER)            -->
+        <!-- ======================================================= -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+          <!-- Filter Bar -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div>
+                <label for="dashMonthFilter" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Periode Bulan</label>
+                <select id="dashMonthFilter" onchange="renderDashboard()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:border-honda-red focus:outline-none">
+                  <option value="ALL">SETAHUN 2027 (JAN–DES)</option>
+                  <option value="1">JANUARI 2027</option>
+                  <option value="2">FEBRUARI 2027</option>
+                  <option value="3">MARET 2027</option>
+                  <option value="4">APRIL 2027</option>
+                  <option value="5">MEI 2027</option>
+                  <option value="6">JUNI 2027</option>
+                  <option value="7">JULI 2027</option>
+                  <option value="8">AGUSTUS 2027</option>
+                  <option value="9">SEPTEMBER 2027</option>
+                  <option value="10">OKTOBER 2027</option>
+                  <option value="11">NOVEMBER 2027</option>
+                  <option value="12">DESEMBER 2027</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="dashBranchFilter" class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Cabang / POS</label>
+                <select id="dashBranchFilter" onchange="renderDashboard()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-bold text-slate-900 focus:border-honda-red focus:outline-none">
+                  <option value="ALL">SEMUA CABANG</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="switchTab('input')" class="px-4 py-2.5 rounded-xl bg-honda-red hover:bg-honda-dark text-white text-xs sm:text-sm font-bold shadow-xs transition">
+                + Input Penjualan Baru
+              </button>
+              <button type="button" onclick="exportAllCSV()" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold border border-slate-200 transition">
+                Export CSV
+              </button>
+            </div>
+          </div>
+
+          <!-- Peringatan Otomatis (Alert System sesuai Dashboard Owner Referensi) -->
+          <div id="dashAlertsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+          <!-- KPI Cards Utama (11 KPI sesuai Dashboard Owner Referensi) -->
+          <div id="dashKpiGrid" class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-4"></div>
+
+          <!-- Target vs Realisasi Bulanan -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm sm:text-base font-extrabold text-slate-900">Target vs Realisasi Penjualan 2027</h2>
+                <p class="text-xs text-slate-500">Perbandingan unit terjual &amp; laba kotor terhadap target cabang</p>
+              </div>
+              <button type="button" onclick="switchTab('rekap')" class="text-xs font-bold text-honda-red hover:underline self-start sm:self-auto">
+                Atur Target Cabang &rarr;
+              </button>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-3.5">Bulan</th>
+                    <th class="py-3 px-3.5 text-right">Target Unit</th>
+                    <th class="py-3 px-3.5 text-right">Realisasi Unit</th>
+                    <th class="py-3 px-3.5 text-right">% Unit</th>
+                    <th class="py-3 px-3.5 text-right">Total OTR</th>
+                    <th class="py-3 px-3.5 text-right sensitive-col">Target Laba</th>
+                    <th class="py-3 px-3.5 text-right sensitive-col">Realisasi Laba</th>
+                    <th class="py-3 px-3.5 text-right sensitive-col">% Laba</th>
+                  </tr>
+                </thead>
+                <tbody id="dashTargetTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Breakdown 4 Dimensi: Cabang, Leasing, Kapos/Sales, Tipe Motor -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <!-- Breakdown Per Cabang -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="p-4 border-b border-slate-200 bg-slate-50/60">
+                <h3 class="text-sm font-extrabold text-slate-900">Rekap Penjualan Per Cabang / POS</h3>
+              </div>
+              <div class="overflow-x-auto table-scroll">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-100 text-slate-600 font-bold uppercase border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-3.5">Cabang</th>
+                      <th class="py-2.5 px-3.5 text-right">Unit</th>
+                      <th class="py-2.5 px-3.5 text-right">Total OTR</th>
+                      <th class="py-2.5 px-3.5 text-right sensitive-col">Laba Kotor</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashBranchBreakdown" class="divide-y divide-slate-100 tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Breakdown Per Leasing -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="p-4 border-b border-slate-200 bg-slate-50/60">
+                <h3 class="text-sm font-extrabold text-slate-900">Rekap Penjualan Per Leasing / Cash</h3>
+              </div>
+              <div class="overflow-x-auto table-scroll">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-100 text-slate-600 font-bold uppercase border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-3.5">Leasing</th>
+                      <th class="py-2.5 px-3.5 text-right">Unit</th>
+                      <th class="py-2.5 px-3.5 text-right">Porsi</th>
+                      <th class="py-2.5 px-3.5 text-right">Total OTR</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashLeasingBreakdown" class="divide-y divide-slate-100 tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Breakdown Per Kapos / Sales -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="p-4 border-b border-slate-200 bg-slate-50/60">
+                <h3 class="text-sm font-extrabold text-slate-900">Performa Kapos / Sales</h3>
+              </div>
+              <div class="overflow-x-auto table-scroll">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-100 text-slate-600 font-bold uppercase border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-3.5">Kapos / Sales</th>
+                      <th class="py-2.5 px-3.5 text-right">Unit</th>
+                      <th class="py-2.5 px-3.5 text-right">Total OTR</th>
+                      <th class="py-2.5 px-3.5 text-right">Insentif</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashSalesBreakdown" class="divide-y divide-slate-100 tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Breakdown Top Tipe Motor -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+              <div class="p-4 border-b border-slate-200 bg-slate-50/60">
+                <h3 class="text-sm font-extrabold text-slate-900">Peringkat Tipe Motor Terjual</h3>
+              </div>
+              <div class="overflow-x-auto table-scroll">
+                <table class="w-full text-xs text-left">
+                  <thead class="bg-slate-100 text-slate-600 font-bold uppercase border-b border-slate-200">
+                    <tr>
+                      <th class="py-2.5 px-3.5">Tipe Motor</th>
+                      <th class="py-2.5 px-3.5 text-right">Unit</th>
+                      <th class="py-2.5 px-3.5 text-right">Total OTR</th>
+                    </tr>
+                  </thead>
+                  <tbody id="dashModelBreakdown" class="divide-y divide-slate-100 tabular-nums"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 2: INPUT TRANSAKSI PENJUALAN (SATU PINTU UTAMA)     -->
+        <!-- ======================================================= -->
+        <section id="tab-input" class="tab-section hidden space-y-6">
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-6 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <span id="formModeBadge" class="inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-honda-red text-white uppercase tracking-wider mb-1">
+                  Mode Input Transaksi Baru
+                </span>
+                <h2 class="text-lg font-extrabold">Formulir Transaksi Penjualan 2027</h2>
+                <p class="text-xs text-slate-300 mt-0.5">Otomatis masuk ke laporan bulan sesuai tanggal transaksi</p>
+              </div>
+              <button type="button" id="cancelEditBtn" onclick="resetTransactionForm()" class="hidden px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-xs font-bold text-white transition">
+                Batal Edit / Buat Baru
+              </button>
+            </div>
+
+            <form id="txForm" class="p-4 sm:p-6 space-y-6">
+              <input type="hidden" id="txId" value="" />
+
+              <!-- Bagian A: Identitas Transaksi & Konsumen -->
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-honda-red border-b border-slate-200 pb-2 mb-4">
+                  A. Identitas Transaksi, Konsumen &amp; Unit
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div>
+                    <label for="txTanggal" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Transaksi *</label>
+                    <input type="date" id="txTanggal" required min="2027-01-01" max="2027-12-31" value="2027-01-05" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txNoTransaksi" class="block text-xs font-bold text-slate-700 mb-1">Nomor Transaksi (Otomatis)</label>
+                    <input type="text" id="txNoTransaksi" readonly class="w-full rounded-xl border border-slate-200 bg-slate-100 px-3 py-2.5 text-sm font-mono font-bold text-slate-700" />
+                  </div>
+
+                  <div>
+                    <label for="txCabang" class="block text-xs font-bold text-slate-700 mb-1">Cabang / POS *</label>
+                    <select id="txCabang" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:border-honda-red focus:outline-none"></select>
+                  </div>
+
+                  <div>
+                    <label for="txSales" class="block text-xs font-bold text-slate-700 mb-1">Kapos / Sales *</label>
+                    <select id="txSales" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:border-honda-red focus:outline-none"></select>
+                  </div>
+
+                  <div class="sm:col-span-2">
+                    <label for="txKonsumen" class="block text-xs font-bold text-slate-700 mb-1">Nama Konsumen (Sesuai STNK/KTP) *</label>
+                    <input type="text" id="txKonsumen" required maxlength="100" placeholder="Contoh: RINA SETYOWATI" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-semibold uppercase focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txTipeMotor" class="block text-xs font-bold text-slate-700 mb-1">Tipe Motor *</label>
+                    <select id="txTipeMotor" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:border-honda-red focus:outline-none"></select>
+                  </div>
+
+                  <div>
+                    <label for="txDriver" class="block text-xs font-bold text-slate-700 mb-1">Driver Pengiriman</label>
+                    <select id="txDriver" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-honda-red focus:outline-none"></select>
+                  </div>
+
+                  <div>
+                    <label for="txJenis" class="block text-xs font-bold text-slate-700 mb-1">Jenis Transaksi (DP / CASH) *</label>
+                    <select id="txJenis" onchange="handleJenisChange()" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-bold text-slate-900 focus:border-honda-red focus:outline-none">
+                      <option value="DP">DP (KREDIT / LEASING)</option>
+                      <option value="CASH">CASH (TUNAI)</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="txLeasing" class="block text-xs font-bold text-slate-700 mb-1">Leasing *</label>
+                    <select id="txLeasing" required class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:border-honda-red focus:outline-none"></select>
+                  </div>
+
+                  <div>
+                    <label for="txProgram" class="block text-xs font-bold text-slate-700 mb-1">Program Penjualan</label>
+                    <select id="txProgram" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-medium focus:border-honda-red focus:outline-none"></select>
+                  </div>
+
+                  <div>
+                    <label for="txStatusKirim" class="block text-xs font-bold text-slate-700 mb-1">Status Kirim Unit</label>
+                    <select id="txStatusKirim" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:border-honda-red focus:outline-none">
+                      <option value="TERKIRIM">TERKIRIM</option>
+                      <option value="PROSES">PROSES</option>
+                      <option value="BATAL">BATAL</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bagian B: Rincian Harga, DP, Potongan & Pelunasan -->
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-honda-red border-b border-slate-200 pb-2 mb-4">
+                  B. Rincian Harga OTR, DP, Potongan &amp; Pelunasan (Rp)
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div>
+                    <label for="txOtr" class="block text-xs font-bold text-slate-700 mb-1">Harga OTR (Rp) *</label>
+                    <input type="number" id="txOtr" required min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txDpPo" class="block text-xs font-bold text-slate-700 mb-1">DP PO (Rp)</label>
+                    <input type="number" id="txDpPo" min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txPotProgram" class="block text-xs font-bold text-slate-700 mb-1">Potongan Program (Rp)</label>
+                    <input type="number" id="txPotProgram" min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txPotStck" class="block text-xs font-bold text-slate-700 mb-1">Potongan STCK (Rp)</label>
+                    <input type="number" id="txPotStck" min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txDiskon" class="block text-xs font-bold text-slate-700 mb-1">Diskon Konsumen (Rp)</label>
+                    <input type="number" id="txDiskon" min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txKomisiMakelar" class="block text-xs font-bold text-slate-700 mb-1">Komisi Makelar (Rp)</label>
+                    <input type="number" id="txKomisiMakelar" min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txPelunasan" class="block text-xs font-bold text-slate-700 mb-1">Pelunasan Diterima (Rp)</label>
+                    <input type="number" id="txPelunasan" min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-emerald-700 tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txTglPelunasan" class="block text-xs font-bold text-slate-700 mb-1">Tanggal Pelunasan</label>
+                    <input type="date" id="txTglPelunasan" min="2027-01-01" max="2028-12-31" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium focus:border-honda-red focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bagian C: HPP, BBN, Insentif & Administrasi TAC -->
+              <div>
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-honda-red border-b border-slate-200 pb-2 mb-4">
+                  C. HPP, BBN, Insentif Sales &amp; Monitoring TAC
+                </h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div class="sensitive-field-wrapper">
+                    <label for="txHpp" class="block text-xs font-bold text-slate-700 mb-1">HPP Unit (Rp)</label>
+                    <input type="number" id="txHpp" min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txBbn" class="block text-xs font-bold text-slate-700 mb-1">Biaya BBN (Rp)</label>
+                    <input type="number" id="txBbn" min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txInsentif" class="block text-xs font-bold text-slate-700 mb-1">Insentif Sales (Rp)</label>
+                    <input type="number" id="txInsentif" min="0" step="1000" value="0" oninput="recalcFormPreview()" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-medium tabular-nums focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txCatatan" class="block text-xs font-bold text-slate-700 mb-1">Catatan Tambahan</label>
+                    <input type="text" id="txCatatan" maxlength="200" placeholder="Keterangan tambahan..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txTacDepan" class="block text-xs font-bold text-slate-700 mb-1">TAC Depan</label>
+                    <select id="txTacDepan" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:border-honda-red focus:outline-none">
+                      <option value="BELUM">BELUM</option>
+                      <option value="SUDAH">SUDAH</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="txTglTacDepan" class="block text-xs font-bold text-slate-700 mb-1">Tgl TAC Depan</label>
+                    <input type="date" id="txTglTacDepan" min="2027-01-01" max="2028-12-31" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-honda-red focus:outline-none" />
+                  </div>
+
+                  <div>
+                    <label for="txTacBelakang" class="block text-xs font-bold text-slate-700 mb-1">TAC Belakang</label>
+                    <select id="txTacBelakang" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm font-semibold focus:border-honda-red focus:outline-none">
+                      <option value="BELUM">BELUM</option>
+                      <option value="SUDAH">SUDAH</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label for="txTglTacBelakang" class="block text-xs font-bold text-slate-700 mb-1">Tgl TAC Belakang</label>
+                    <input type="date" id="txTglTacBelakang" min="2027-01-01" max="2028-12-31" class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm focus:border-honda-red focus:outline-none" />
+                  </div>
+                </div>
+              </div>
+
+              <!-- Preview Kalkulasi Otomatis Real-Time -->
+              <div class="rounded-2xl bg-slate-900 text-white p-4 sm:p-5 grid grid-cols-2 lg:grid-cols-4 gap-4 border border-slate-700">
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">DP Setor (Otomatis)</p>
+                  <p id="prevDpSetor" class="text-base sm:text-lg font-extrabold text-sky-400 tabular-nums mt-0.5">Rp 0</p>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Sisa Tagihan</p>
+                  <p id="prevSisaTagihan" class="text-base sm:text-lg font-extrabold text-amber-400 tabular-nums mt-0.5">Rp 0</p>
+                </div>
+                <div>
+                  <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Status Pelunasan</p>
+                  <p id="prevStatusLunas" class="text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5">LUNAS</p>
+                </div>
+                <div class="sensitive-col">
+                  <p class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Laba Kotor Unit</p>
+                  <p id="prevLabaKotor" class="text-base sm:text-lg font-extrabold text-emerald-300 tabular-nums mt-0.5">Rp 0</p>
+                </div>
+              </div>
+
+              <!-- Tombol Submit -->
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3 pt-2">
+                <button type="button" onclick="resetTransactionForm()" class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition">
+                  Reset Form
+                </button>
+                <button type="submit" id="txSubmitBtn" class="px-6 py-3 rounded-xl bg-honda-red hover:bg-honda-dark text-white text-sm font-extrabold shadow-lg shadow-red-600/20 transition">
+                  Simpan Transaksi Penjualan
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 3: LAPORAN BULANAN JANUARI – DESEMBER 2027          -->
+        <!-- ======================================================= -->
+        <section id="tab-bulanan" class="tab-section hidden space-y-5">
+          <!-- Selector 12 Bulan (JAN - DES) -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-3 shadow-xs">
+            <div class="flex items-center justify-between px-1 pb-2">
+              <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500">Pilih Sheet Bulan 2027</span>
+              <span id="monthCountBadge" class="text-xs font-bold text-honda-red">0 Transaksi</span>
+            </div>
+            <div id="monthTabBar" class="grid grid-cols-4 sm:grid-cols-6 lg:grid-cols-12 gap-1.5"></div>
+          </div>
+
+          <!-- Ringkasan Header Bulan -->
+          <div id="monthlySummaryCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+          <!-- Filter & Pencarian Bulan Aktif -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-1 flex-wrap items-center gap-2.5">
+              <input type="text" id="monthlySearchInput" oninput="renderMonthlyReport()" placeholder="Cari nama konsumen, no transaksi, motor..." class="flex-1 min-w-[200px] rounded-xl border border-slate-300 px-3.5 py-2 text-xs sm:text-sm focus:border-honda-red focus:outline-none" />
+
+              <select id="monthlyStatusFilter" onchange="renderMonthlyReport()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">
+                <option value="ALL">Semua Pelunasan</option>
+                <option value="LUNAS">LUNAS</option>
+                <option value="BELUM LUNAS">BELUM LUNAS</option>
+              </select>
+
+              <select id="monthlyJenisFilter" onchange="renderMonthlyReport()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">
+                <option value="ALL">CASH &amp; DP</option>
+                <option value="CASH">CASH SAJA</option>
+                <option value="DP">DP / KREDIT SAJA</option>
+              </select>
+
+              <select id="monthlyBranchFilter" onchange="renderMonthlyReport()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700">
+                <option value="ALL">Semua Cabang</option>
+              </select>
+            </div>
+
+            <button type="button" onclick="exportCurrentMonthCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition shrink-0">
+              Export CSV Bulan Ini
+            </button>
+          </div>
+
+          <!-- Tabel Lengkap Rincian Bulanan (31 Kolom Referensi + Aksi) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="overflow-x-auto table-scroll max-h-[65vh]">
+              <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                <thead class="bg-slate-900 text-white uppercase font-bold">
+                  <tr>
+                    <th class="py-3 px-3">Aksi</th>
+                    <th class="py-3 px-3">No</th>
+                    <th class="py-3 px-3">No Transaksi</th>
+                    <th class="py-3 px-3">Tanggal</th>
+                    <th class="py-3 px-3">Cabang</th>
+                    <th class="py-3 px-3">Nama Konsumen</th>
+                    <th class="py-3 px-3">Tipe Motor</th>
+                    <th class="py-3 px-3">DP/Cash</th>
+                    <th class="py-3 px-3">Leasing</th>
+                    <th class="py-3 px-3">Program</th>
+                    <th class="py-3 px-3 text-right">OTR</th>
+                    <th class="py-3 px-3 text-right">DP PO</th>
+                    <th class="py-3 px-3 text-right">Pot. Program</th>
+                    <th class="py-3 px-3 text-right">Pot. STCK</th>
+                    <th class="py-3 px-3 text-right">Diskon</th>
+                    <th class="py-3 px-3 text-right">Komisi Makelar</th>
+                    <th class="py-3 px-3 text-right bg-slate-800">DP Setor</th>
+                    <th class="py-3 px-3 text-right">Pelunasan</th>
+                    <th class="py-3 px-3">Tgl Lunas</th>
+                    <th class="py-3 px-3">Status Lunas</th>
+                    <th class="py-3 px-3 text-right bg-slate-800">Sisa Tagihan</th>
+                    <th class="py-3 px-3">TAC Depan</th>
+                    <th class="py-3 px-3">TAC Belakang</th>
+                    <th class="py-3 px-3">Sales</th>
+                    <th class="py-3 px-3 text-right sensitive-col">HPP</th>
+                    <th class="py-3 px-3 text-right">BBN</th>
+                    <th class="py-3 px-3 text-right">Insentif</th>
+                    <th class="py-3 px-3 text-right bg-slate-800 sensitive-col">Laba Kotor</th>
+                    <th class="py-3 px-3">Status Kirim</th>
+                    <th class="py-3 px-3">Driver</th>
+                    <th class="py-3 px-3">Catatan</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyTableBody" class="divide-y divide-slate-200 tabular-nums"></tbody>
+                <tfoot id="monthlyTableFoot" class="bg-slate-100 font-extrabold text-slate-900 border-t-2 border-slate-300 tabular-nums"></tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 4: REKAP TAHUNAN & TARGET CABANG                    -->
+        <!-- ======================================================= -->
+        <section id="tab-rekap" class="tab-section hidden space-y-6">
+          <!-- Rekap Tahunan 12 Bulan -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Rekapitulasi Penjualan Tahunan 2027 (JAN–DES)</h2>
+                <p class="text-xs text-slate-500">Konsolidasi otomatis seluruh transaksi penjualan sepanjang tahun 2027</p>
+              </div>
+              <button type="button" onclick="exportAllCSV()" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold self-start sm:self-auto">
+                Download Rekap Tahunan (CSV)
+              </button>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-3.5">Bulan</th>
+                    <th class="py-3 px-3.5 text-right">Total Unit</th>
+                    <th class="py-3 px-3.5 text-right">Unit Cash</th>
+                    <th class="py-3 px-3.5 text-right">Unit Kredit</th>
+                    <th class="py-3 px-3.5 text-right">Total OTR</th>
+                    <th class="py-3 px-3.5 text-right">Total DP Setor</th>
+                    <th class="py-3 px-3.5 text-right">Pelunasan Diterima</th>
+                    <th class="py-3 px-3.5 text-right">Sisa Tagihan</th>
+                    <th class="py-3 px-3.5 text-right">Diskon + Potongan</th>
+                    <th class="py-3 px-3.5 text-right">Insentif Sales</th>
+                    <th class="py-3 px-3.5 text-right sensitive-col">Total Laba Kotor</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapTahunanBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+                <tfoot id="rekapTahunanFoot" class="bg-slate-900 text-white font-extrabold tabular-nums"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pengaturan Target Cabang (Khusus Owner) -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Target Unit &amp; Laba Kotor Per Cabang 2027</h2>
+                <p id="targetAccessHint" class="text-xs text-slate-500">Pengaturan target penjualan per bulan per cabang</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <label for="targetBranchSelect" class="text-xs font-bold text-slate-600">Pilih Cabang:</label>
+                <select id="targetBranchSelect" onchange="renderTargetEditor()" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-900"></select>
+              </div>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-4">Bulan 2027</th>
+                    <th class="py-3 px-4">Target Unit</th>
+                    <th class="py-3 px-4 sensitive-col">Target Laba Kotor (Rp)</th>
+                    <th class="py-3 px-4 text-right">Realisasi Unit</th>
+                    <th class="py-3 px-4 text-right sensitive-col">Realisasi Laba (Rp)</th>
+                  </tr>
+                </thead>
+                <tbody id="targetEditorBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 5: MONITOR PIUTANG, TAC & CEK ANOMALI DATA          -->
+        <!-- ======================================================= -->
+        <section id="tab-monitor" class="tab-section hidden space-y-6">
+          <!-- Sub-filter Monitor -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+              <p class="text-xs font-bold uppercase text-slate-500">Piutang Belum Lunas</p>
+              <p id="monPiutangTotal" class="text-xl font-extrabold text-amber-600 tabular-nums mt-1">Rp 0</p>
+              <p id="monPiutangCount" class="text-xs text-slate-500 mt-0.5">0 unit menunggu pelunasan</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+              <p class="text-xs font-bold uppercase text-slate-500">TAC Belum Selesai</p>
+              <p id="monTacCount" class="text-xl font-extrabold text-honda-red tabular-nums mt-1">0 Unit</p>
+              <p class="text-xs text-slate-500 mt-0.5">TAC Depan atau Belakang masih BELUM</p>
+            </div>
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs">
+              <p class="text-xs font-bold uppercase text-slate-500">Anomali / Cek Data</p>
+              <p id="monAnomalyCount" class="text-xl font-extrabold text-slate-900 tabular-nums mt-1">0 Temuan</p>
+              <p class="text-xs text-slate-500 mt-0.5">Validasi otomatis integritas baris transaksi</p>
+            </div>
+          </div>
+
+          <!-- Daftar Cek Data / Anomali -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-200 bg-amber-50/70">
+              <h3 class="text-sm font-extrabold text-amber-950">Hasil Audit &amp; Validasi Otomatis (Cek Data)</h3>
+              <p class="text-xs text-amber-800">Mendeteksi HPP kosong/0, OTR lebih kecil dari HPP, atau ketidaksesuaian pelunasan</p>
+            </div>
+            <div id="cekDataList" class="divide-y divide-slate-100"></div>
+          </div>
+
+          <!-- Monitor Piutang & Umur Piutang -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-200">
+              <h3 class="text-sm font-extrabold text-slate-900">Daftar Piutang Belum Lunas &amp; Status TAC</h3>
+            </div>
+            <div class="overflow-x-auto table-scroll">
+              <table class="w-full text-left border-collapse text-xs whitespace-nowrap">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-3 px-3.5">Aksi</th>
+                    <th class="py-3 px-3.5">No Transaksi</th>
+                    <th class="py-3 px-3.5">Tanggal</th>
+                    <th class="py-3 px-3.5">Cabang</th>
+                    <th class="py-3 px-3.5">Konsumen</th>
+                    <th class="py-3 px-3.5">Leasing</th>
+                    <th class="py-3 px-3.5 text-right">Sisa Tagihan</th>
+                    <th class="py-3 px-3.5">TAC Depan</th>
+                    <th class="py-3 px-3.5">TAC Belakang</th>
+                    <th class="py-3 px-3.5">Sales</th>
+                  </tr>
+                </thead>
+                <tbody id="monitorTableBody" class="divide-y divide-slate-100 tabular-nums"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 6: MASTER DATA & PANDUAN PENGGUNA                   -->
+        <!-- ======================================================= -->
+        <section id="tab-master" class="tab-section hidden space-y-6">
+          <!-- Panduan Pengguna & Rumus Resmi -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+              <div>
+                <h2 class="text-base font-extrabold text-slate-900">Panduan Pengguna &amp; Standar Rumus Perhitungan</h2>
+                <p class="text-xs text-slate-500">Sesuai standar operasional PT Nusantara Jaya Sempurna (Ref: Draft Laporan Penjualan 2027)</p>
+              </div>
+              <button type="button" id="clearSampleBtn" onclick="confirmClearSampleData()" class="px-4 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-honda-red border border-red-200 text-xs font-bold transition self-start sm:self-auto">
+                Hapus Data Contoh (Reset 2027)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-700 leading-relaxed">
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <p class="font-extrabold text-slate-900 uppercase">1. Alur Kerja Input &amp; Laporan</p>
+                <p>• Seluruh transaksi diinput melalui satu pintu di menu <strong>Input Transaksi</strong>.</p>
+                <p>• Sistem otomatis menempatkan transaksi ke sheet bulan <strong>JAN–DES 2027</strong> sesuai tanggal transaksi.</p>
+                <p>• Fokus sistem murni pada <strong>Laporan Penjualan</strong> (tidak mencampur kas operasional harian).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                <p class="font-extrabold text-slate-900 uppercase">2. Rumus Otomatis Sistem</p>
+                <p>• <strong>DP Setor (Kredit):</strong> <code class="font-mono bg-white px-1 rounded">DP PO - Pot. Program - Pot. STCK - Diskon</code></p>
+                <p>• <strong>DP Setor (Cash):</strong> <code class="font-mono bg-white px-1 rounded">OTR - Pot. Program - Pot. STCK - Diskon</code></p>
+                <p>• <strong>Sisa Tagihan (Kredit):</strong> <code class="font-mono bg-white px-1 rounded">MAX(0, (OTR - DP PO) - Pelunasan)</code></p>
+                <p>• <strong>Laba Kotor Unit:</strong> <code class="font-mono bg-white px-1 rounded">OTR - HPP - BBN - Pot. Program - Pot. STCK - Komisi - Insentif</code></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Kelola Master Data -->
+          <div id="masterDataGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- TAB 7: KEAMANAN, BACKUP TERENKRIPSI & AUDIT LOG         -->
+        <!-- ======================================================= -->
+        <section id="tab-security" class="tab-section hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Panel Ubah Password & Auto-Lock -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+              <h2 class="text-base font-extrabold text-slate-900">Keamanan Akses &amp; Kunci Otomatis</h2>
+              <p class="text-xs text-slate-500">Kata sandi diamankan dengan hash kriptografi SHA-256 + random salt.</p>
+
+              <form id="changePasswordForm" class="space-y-3 pt-2">
+                <div>
+                  <label for="secTargetRole" class="block text-xs font-bold text-slate-700 mb-1">Akun yang Diubah</label>
+                  <select id="secTargetRole" class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2.5 text-xs font-bold">
+                    <option value="OWNER">Owner / Pimpinan</option>
+                    <option value="ADMIN">Admin Cabang</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="secNewPassword" class="block text-xs font-bold text-slate-700 mb-1">Kata Sandi Baru (Minimal 6 karakter)</label>
+                  <input type="password" id="secNewPassword" minlength="6" required placeholder="Masukkan password baru..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-sm" />
+                </div>
+                <button type="submit" id="secSavePwdBtn" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold transition">
+                  Perbarui Kata Sandi (SHA-256)
+                </button>
+              </form>
+
+              <div class="pt-4 border-t border-slate-200">
+                <label for="idleTimeoutSelect" class="block text-xs font-bold text-slate-700 mb-1">Auto-Lock Saat Tidak Aktif (Idle)</label>
+                <select id="idleTimeoutSelect" onchange="updateIdleTimeout()" class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-xs font-bold">
+                  <option value="5">5 Menit</option>
+                  <option value="15" selected>15 Menit (Rekomendasi)</option>
+                  <option value="30">30 Menit</option>
+                  <option value="60">60 Menit</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Panel Backup & Restore Terenkripsi -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+              <h2 class="text-base font-extrabold text-slate-900">Cadangan &amp; Pemulihan Data (Anti-Tampering)</h2>
+              <p class="text-xs text-slate-500">Ekspor seluruh database 2027 ke file terenkripsi AES-GCM dengan tanda tangan integritas SHA-256.</p>
+
+              <div class="space-y-3 pt-2">
+                <div>
+                  <label for="backupPassphrase" class="block text-xs font-bold text-slate-700 mb-1">Kunci Enkripsi Backup (Opsional, default kunci sistem)</label>
+                  <input type="password" id="backupPassphrase" placeholder="Kosongkan untuk kunci standar internal..." class="w-full rounded-xl border border-slate-300 px-3 py-2.5 text-xs" />
+                </div>
+
+                <button type="button" onclick="exportEncryptedBackup()" class="w-full py-3 px-4 rounded-xl bg-honda-red hover:bg-honda-dark text-white text-xs font-extrabold shadow-xs transition">
+                  Download Backup Terenkripsi (.njs2027.json)
+                </button>
+
+                <div class="pt-3 border-t border-slate-200">
+                  <label for="restoreFileInput" class="block text-xs font-bold text-slate-700 mb-1.5">Restore dari File Backup (.json)</label>
+                  <input type="file" id="restoreFileInput" accept=".json" onchange="handleRestoreFile(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-slate-100 file:text-slate-800 hover:file:bg-slate-200" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Audit Log Immutable -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Log Audit Keamanan &amp; Aktivitas</h3>
+                <p class="text-xs text-slate-500">Rekam jejak otomatis login, input, perubahan, dan penghapusan transaksi</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Immutable Log</span>
+            </div>
+            <div class="overflow-x-auto table-scroll max-h-80">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100 text-slate-700 uppercase font-bold border-b border-slate-200">
+                  <tr>
+                    <th class="py-2.5 px-3.5">Waktu</th>
+                    <th class="py-2.5 px-3.5">Peran</th>
+                    <th class="py-2.5 px-3.5">Aksi</th>
+                    <th class="py-2.5 px-3.5">Detail</th>
+                  </tr>
+                </thead>
+                <tbody id="auditLogBody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- BOTTOM NAVIGATION BAR (KHUSUS HP / TABLET < 1024px)       -->
+    <!-- ========================================================= -->
+    <nav id="mobileBottomNav" class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-1 py-1.5 flex items-center justify-around shadow-lg">
+      <button type="button" data-tab="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
+        <span>Dashboard</span>
+      </button>
+      <button type="button" data-tab="input" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
+        <span>+ Input</span>
+      </button>
+      <button type="button" data-tab="bulanan" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
+        <span>Jan–Des</span>
+      </button>
+      <button type="button" data-tab="rekap" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
+        <span>Rekap</span>
+      </button>
+      <button type="button" data-tab="monitor" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
+        <span>Monitor</span>
+      </button>
+      <button type="button" data-tab="master" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
+        <span>Master</span>
+      </button>
+      <button type="button" data-tab="security" class="mob-nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
+        <span>Aman</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT ENGINE (CRYPTO, STATE, FORMULAS, UI RENDERER)   -->
+  <!-- ========================================================= -->
+  <script>
+    'use strict';
+
+    /* =====================================================================
+       1. KONSTANTA & DATA MASTER REFERENSI PT NUSANTARA JAYA SEMPURNA 2027
+       ===================================================================== */
+    const STORAGE_KEY_VAULT = 'NJS_SALES_2027_VAULT_V1';
+    const STORAGE_KEY_AUTH  = 'NJS_SALES_2027_AUTH_V1';
+    const INTERNAL_SECRET   = 'NJS-2027-PT-NUSANTARA-JAYA-SEMPURNA-CRYPTO-SEED';
+
+    const MONTHS_ID = [
+      'JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
+      'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'
+    ];
+    const MONTHS_SHORT = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+
+    const DEFAULT_MASTER = {
+      cabang: ['WANGON', 'JATILAWANG', 'SUMBANG', 'CILONGOK', 'GUMELAR', 'TL DEALER'],
+      sales: ['SAYEKTI', 'MUKMIN', 'ICHAZ', 'FONITA', 'HENDRO', 'TL DEALER', 'SISKA', 'APRIL', 'ANISA'],
+      leasing: ['CASH', 'FIF', 'OTTO', 'WOOM', 'MUF', 'ADIRA', 'KDS'],
+      driver: ['PAK DINIL', 'PAK SUJAN'],
+      program: ['SUBSIDI', 'KOMITMEN HARGA', 'DP 8%', 'DP 10%', 'REGULER', 'REPEAT ORDER'],
+      tipeMotor: [
+        'Revo Fit GB4', 'Revo X GD4', 'Supra D GE5', 'Supra CW GF5', 'Supra GTR HJ9', 'Supra GTR HJK',
+        'BeAT CBS MJ2A', 'BeAT ISS Deluxe MK2A', 'BeAT ISS Smart Key ML2A', 'BeAT Street MM2A',
+        'Genio CBS LY3A', 'Genio ISS LZ3A',
+        'Scoopy MRBE', 'Scoopy MRCE', 'Scoopy MS1E',
+        'Vario 125 CBS ND0B', 'Vario 125 CBS-ISS', 'Vario 160 CBS', 'Vario 160 ABS',
+        'PCX 160 CBS', 'PCX 160 ABS', 'ADV 160 CBS', 'ADV 160 ABS',
+        'CB150R Streetfire', 'CBR150R', 'CRF150L'
+      ]
+    };
+
+    // 3 Transaksi Contoh Awal sesuai Sheet JAN Referensi
+    const SAMPLE_TRANSACTIONS = [
+      {
+        id: 'sample-1',
+        noTransaksi: 'NJS-2027-01-0001',
+        tanggal: '2027-01-03',
+        driver: 'PAK DINIL',
+        jenis: 'DP',
+        cabang: 'WANGON',
+        konsumen: 'BUDI SANTOSO',
+        tipeMotor: 'Scoopy MRBE',
+        leasing: 'FIF',
+        program: 'SUBSIDI',
+        otr: 22670000,
+        dpPo: 2300000,
+        potProgram: 1300000,
+        potStck: 0,
+        diskon: 875000,
+        komisiMakelar: 0,
+        pelunasan: 0,
+        tglPelunasan: '',
+        tacDepan: 'BELUM',
+        tglTacDepan: '',
+        tacBelakang: 'BELUM',
+        tglTacBelakang: '',
+        sales: 'SAYEKTI',
+        hpp: 19500000,
+        bbn: 1200000,
+        insentif: 150000,
+        statusKirim: 'TERKIRIM',
+        catatan: 'Data contoh referensi Jan 2027',
+        isSample: true
+      },
+      {
+        id: 'sample-2',
+        noTransaksi: 'NJS-2027-01-0002',
+        tanggal: '2027-01-04',
+        driver: 'PAK SUJAN',
+        jenis: 'CASH',
+        cabang: 'JATILAWANG',
+        konsumen: 'SITI AMINAH',
+        tipeMotor: 'BeAT ISS Deluxe MK2A',
+        leasing: 'CASH',
+        program: 'KOMITMEN HARGA',
+        otr: 21270000,
+        dpPo: 0,
+        potProgram: 0,
+        potStck: 125000,
+        diskon: 650000,
+        komisiMakelar: 0,
+        pelunasan: 20495000,
+        tglPelunasan: '2027-01-04',
+        tacDepan: 'SUDAH',
+        tglTacDepan: '2027-01-05',
+        tacBelakang: 'SUDAH',
+        tglTacBelakang: '2027-01-05',
+        sales: 'MUKMIN',
+        hpp: 19000000,
+        bbn: 1100000,
+        insentif: 100000,
+        statusKirim: 'TERKIRIM',
+        catatan: 'Pembelian tunai lunas',
+        isSample: true
+      },
+      {
+        id: 'sample-3',
+        noTransaksi: 'NJS-2027-01-0003',
+        tanggal: '2027-01-06',
+        driver: 'PAK DINIL',
+        jenis: 'DP',
+        cabang: 'CILONGOK',
+        konsumen: 'AHMAD FAUZI',
+        tipeMotor: 'Vario 160 CBS',
+        leasing: 'ADIRA',
+        program: 'SUBSIDI',
+        otr: 28430000,
+        dpPo: 2850000,
+        potProgram: 1300000,
+        potStck: 0,
+        diskon: 1425000,
+        komisiMakelar: 0,
+        pelunasan: 25580000,
+        tglPelunasan: '2027-01-08',
+        tacDepan: 'SUDAH',
+        tglTacDepan: '2027-01-08',
+        tacBelakang: 'BELUM',
+        tglTacBelakang: '',
+        sales: 'FONITA',
+        hpp: 24900000,
+        bbn: 1300000,
+        insentif: 150000,
+        statusKirim: 'TERKIRIM',
+        catatan: 'PO Adira cair',
+        isSample: true
+      }
+    ];
+
+    /* =====================================================================
+       2. STATE GLOBAL APLIKASI
+       ===================================================================== */
+    let appState = {
+      transactions: [],
+      master: JSON.parse(JSON.stringify(DEFAULT_MASTER)),
+      targets: {}, // { 'WANGON': { 1: { unit: 25, laba: 15000000 }, ... } }
+      auditLogs: [],
+      settings: {
+        idleMinutes: 15
+      }
+    };
+
+    let sessionState = {
+      authenticated: false,
+      role: null, // 'OWNER' | 'ADMIN'
+      activeTab: 'dashboard',
+      selectedMonth: 1, // 1..12
+      maskSensitive: false,
+      failedAttempts: 0,
+      lockoutUntil: 0,
+      idleTimer: null
+    };
+
+    /* =====================================================================
+       3. MODUL KEAMANAN & KRIPTOGRAFI (WEB CRYPTO API: SHA-256 & AES-GCM)
+       ===================================================================== */
+    async function sha256Hex(text) {
+      const enc = new TextEncoder().encode(text);
+      const hashBuffer = await crypto.subtle.digest('SHA-256', enc);
+      return Array.from(new Uint8Array(hashBuffer))
+        .map(b => b.toString(16).padStart(2, '0'))
+        .join('');
+    }
+
+    function generateRandomHex(bytesLen = 16) {
+      const arr = new Uint8Array(bytesLen);
+      crypto.getRandomValues(arr);
+      return Array.from(arr).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    async function deriveAesKey(passphrase, saltUint8) {
+      const baseKey = await crypto.subtle.importKey(
+        'raw',
+        new TextEncoder().encode(passphrase),
+        'PBKDF2',
+        false,
+        ['deriveKey']
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: 'PBKDF2',
+          salt: saltUint8,
+          iterations: 100000,
+          hash: 'SHA-256'
+        },
+        baseKey,
+        { name: 'AES-GCM', length: 256 },
+        false,
+        ['encrypt', 'decrypt']
+      );
+    }
+
+    function bufToBase64(buf) {
+      const bytes = new Uint8Array(buf);
+      let bin = '';
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    function base64ToBuf(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) {
+        bytes[i] = bin.charCodeAt(i);
+      }
+      return bytes;
+    }
+
+    async function encryptPayload(objData, passphrase = INTERNAL_SECRET) {
+      const jsonStr = JSON.stringify(objData);
+      const checksum = await sha256Hex(jsonStr + '|' + INTERNAL_SECRET);
+      const envelope = JSON.stringify({ payload: objData, checksum });
+
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveAesKey(passphrase, salt);
+
+      const cipherBuf = await crypto.subtle.encrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        new TextEncoder().encode(envelope)
+      );
+
+      return {
+        alg: 'AES-256-GCM',
+        v: 1,
+        salt: bufToBase64(salt),
+        iv: bufToBase64(iv),
+        ct: bufToBase64(cipherBuf)
+      };
+    }
+
+    async function decryptPayload(encryptedObj, passphrase = INTERNAL_SECRET) {
+      if (!encryptedObj || encryptedObj.alg !== 'AES-256-GCM') {
+        throw new Error('Format enkripsi tidak valid.');
+      }
+      const salt = base64ToBuf(encryptedObj.salt);
+      const iv = base64ToBuf(encryptedObj.iv);
+      const ct = base64ToBuf(encryptedObj.ct);
+      const key = await deriveAesKey(passphrase, salt);
+
+      const plainBuf = await crypto.subtle.decrypt(
+        { name: 'AES-GCM', iv },
+        key,
+        ct
+      );
+      const envelope = JSON.parse(new TextDecoder().decode(plainBuf));
+      const recomputed = await sha256Hex(JSON.stringify(envelope.payload) + '|' + INTERNAL_SECRET);
+      if (recomputed !== envelope.checksum) {
+        throw new Error('Integritas data gagal diverifikasi (terdeteksi modifikasi ilegal).');
+      }
+      return envelope.payload;
+    }
+
+    // Inisialisasi Kredensial Hash SHA-256 Default
+    async function initAuthStore() {
+      const raw = localStorage.getItem(STORAGE_KEY_AUTH);
+      if (!raw) {
+        const ownerSalt = generateRandomHex(16);
+        const adminSalt = generateRandomHex(16);
+        const authData = {
+          OWNER: {
+            salt: ownerSalt,
+            hash: await sha256Hex(ownerSalt + ':owner2027')
+          },
+          ADMIN: {
+            salt: adminSalt,
+            hash: await sha256Hex(adminSalt + ':admin2027')
+          }
+        };
+        localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(authData));
+      }
+    }
+
+    async function verifyCredentials(role, password) {
+      const raw = localStorage.getItem(STORAGE_KEY_AUTH);
+      if (!raw) await initAuthStore();
+      const authData = JSON.parse(localStorage.getItem(STORAGE_KEY_AUTH));
+      const record = authData[role];
+      if (!record) return false;
+      const candidateHash = await sha256Hex(record.salt + ':' + password);
+      return candidateHash === record.hash;
+    }
+
+    async function saveVault() {
+      try {
+        const enc = await encryptPayload(appState);
+        localStorage.setItem(STORAGE_KEY_VAULT, JSON.stringify(enc));
+      } catch (err) {
+        showToast('Gagal menyimpan data terenkripsi: ' + err.message, 'error');
+      }
+    }
+
+    async function loadVault() {
+      const raw = localStorage.getItem(STORAGE_KEY_VAULT);
+      if (!raw) {
+        // Inisialisasi data awal + target default + 3 contoh transaksi
+        appState.transactions = JSON.parse(JSON.stringify(SAMPLE_TRANSACTIONS));
+        appState.master = JSON.parse(JSON.stringify(DEFAULT_MASTER));
+        appState.targets = buildDefaultTargets();
+        appState.auditLogs = [];
+        addAuditLog('SYSTEM', 'INIT_DB', 'Inisialisasi database terenkripsi 2027 dengan 3 contoh transaksi.');
+        await saveVault();
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        const decrypted = await decryptPayload(parsed);
+        appState = {
+          transactions: Array.isArray(decrypted.transactions) ? decrypted.transactions : [],
+          master: decrypted.master || JSON.parse(JSON.stringify(DEFAULT_MASTER)),
+          targets: decrypted.targets || buildDefaultTargets(),
+          auditLogs: Array.isArray(decrypted.auditLogs) ? decrypted.auditLogs : [],
+          settings: decrypted.settings || { idleMinutes: 15 }
+        };
+      } catch (err) {
+        showToast('Peringatan Keamanan: Data lokal rusak atau dimodifikasi ilegal. Memuat cadangan bersih.', 'error');
+        appState.transactions = [];
+        appState.master = JSON.parse(JSON.stringify(DEFAULT_MASTER));
+        appState.targets = buildDefaultTargets();
+        appState.auditLogs = [];
+        addAuditLog('SECURITY', 'TAMPER_DETECTED', err.message);
+        await saveVault();
+      }
+    }
+
+    function buildDefaultTargets() {
+      const obj = {};
+      DEFAULT_MASTER.cabang.forEach(cab => {
+        obj[cab] = {};
+        for (let m = 1; m <= 12; m++) {
+          obj[cab][m] = {
+            unit: cab === 'WANGON' ? 30 : 15,
+            laba: cab === 'WANGON' ? 18000000 : 9000000
+          };
+        }
+      });
+      return obj;
+    }
+
+    function addAuditLog(role, action, detail) {
+      const now = new Date();
+      const stamp = now.toLocaleString('id-ID', {
+        day: '2-digit', month: '2-digit', year: 'numeric',
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      });
+      appState.auditLogs.unshift({
+        time: stamp,
+        role: role || sessionState.role || 'SYSTEM',
+        action: String(action || ''),
+        detail: String(detail || '')
+      });
+      if (appState.auditLogs.length > 500) {
+        appState.auditLogs.length = 500;
+      }
+    }
+
+    /* =====================================================================
+       4. RUMUS PERHITUNGAN PENJUALAN (100% SESUAI REFERENSI SPREADSHEET)
+       ===================================================================== */
+    function computeTransactionMetrics(tx) {
+      const otr = Math.max(0, Number(tx.otr) || 0);
+      const dpPo = Math.max(0, Number(tx.dpPo) || 0);
+      const potProgram = Math.max(0, Number(tx.potProgram) || 0);
+      const potStck = Math.max(0, Number(tx.potStck) || 0);
+      const diskon = Math.max(0, Number(tx.diskon) || 0);
+      const komisiMakelar = Math.max(0, Number(tx.komisiMakelar) || 0);
+      const pelunasan = Math.max(0, Number(tx.pelunasan) || 0);
+      const hpp = Math.max(0, Number(tx.hpp) || 0);
+      const bbn = Math.max(0, Number(tx.bbn) || 0);
+      const insentif = Math.max(0, Number(tx.insentif) || 0);
+
+      const isCash = tx.jenis === 'CASH';
+
+      // Rumus DP Setor:
+      // CASH: OTR - Pot. Program - Pot. STCK - Diskon
+      // DP:   DP PO - Pot. Program - Pot. STCK - Diskon
+      const rawDpSetor = isCash
+        ? (otr - potProgram - potStck - diskon)
+        : (dpPo - potProgram - potStck - diskon);
+      const dpSetor = Math.max(0, rawDpSetor);
+
+      // Rumus Sisa Tagihan:
+      // CASH: MAX(0, DP Setor - Pelunasan)
+      // DP:   MAX(0, (OTR - DP PO) - Pelunasan)
+      const tagihanPokok = isCash ? dpSetor : Math.max(0, otr - dpPo);
+      const sisaTagihan = Math.max(0, tagihanPokok - pelunasan);
+
+      // Status Pelunasan
+      const statusPelunasan = sisaTagihan <= 0 ? 'LUNAS' : 'BELUM LUNAS';
+
+      // Rumus Laba Kotor Unit sesuai angka referensi:
+      // OTR - HPP - BBN - Pot. Program - Pot. STCK - Komisi Makelar - Insentif Sales
+      const labaKotor = otr - hpp - bbn - potProgram - potStck - komisiMakelar - insentif;
+
+      return {
+        otr, dpPo, potProgram, potStck, diskon, komisiMakelar,
+        pelunasan, hpp, bbn, insentif,
+        dpSetor, sisaTagihan, statusPelunasan, labaKotor
+      };
+    }
+
+    function getMonthFromDateStr(dateStr) {
+      if (!dateStr || typeof dateStr !== 'string') return 1;
+      const parts = dateStr.split('-');
+      if (parts.length < 2) return 1;
+      const m = parseInt(parts[1], 10);
+      return (m >= 1 && m <= 12) ? m : 1;
+    }
+
+    function formatDateID(isoDate) {
+      if (!isoDate) return '-';
+      const p = isoDate.split('-');
+      if (p.length !== 3) return isoDate;
+      return `${p[2]}/${p[1]}/${p[0]}`;
+    }
+
+    function formatRupiah(num, isSensitive = false) {
+      if (isSensitive && sessionState.maskSensitive) {
+        return 'Rp ••••••••';
+      }
+      const val = Math.round(Number(num) || 0);
+      const sign = val < 0 ? '-' : '';
+      return sign + 'Rp ' + Math.abs(val).toLocaleString('id-ID');
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    /* =====================================================================
+       5. SISTEM NOTIFIKASI TOAST & MODAL KONFIRMASI (TANPA ALERT/CONFIRM)
+       ===================================================================== */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const colors = {
+        success: 'bg-emerald-600 text-white border-emerald-700',
+        error: 'bg-red-600 text-white border-red-700',
+        warning: 'bg-amber-500 text-slate-950 border-amber-600',
+        info: 'bg-slate-900 text-white border-slate-700'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-bold leading-snug transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(-6px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3500);
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      const okBtn = document.getElementById('confirmOkBtn');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        cancelBtn.onclick = null;
+        okBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      okBtn.onclick = () => {
+        cleanup();
+        onConfirm();
+      };
+    }
+
+    /* =====================================================================
+       6. AUTENTIKASI, RBAC & AUTO-LOCK IDLE
+       ===================================================================== */
+    document.getElementById('togglePwdVisibility').addEventListener('click', () => {
+      const inp = document.getElementById('loginPassword');
+      const btn = document.getElementById('togglePwdVisibility');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        btn.textContent = 'Sembunyi';
+      } else {
+        inp.type = 'password';
+        btn.textContent = 'Lihat';
+      }
+    });
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const now = Date.now();
+      const banner = document.getElementById('loginLockoutBanner');
+
+      if (sessionState.lockoutUntil > now) {
+        const sisaDetik = Math.ceil((sessionState.lockoutUntil - now) / 1000);
+        banner.textContent = `Terlalu banyak percobaan gagal. Silakan tunggu ${sisaDetik} detik.`;
+        banner.classList.remove('hidden');
+        return;
+      }
+
+      const role = document.getElementById('loginRole').value;
+      const pwd = document.getElementById('loginPassword').value;
+
+      const valid = await verifyCredentials(role, pwd);
+      if (!valid) {
+        sessionState.failedAttempts += 1;
+        addAuditLog(role, 'LOGIN_FAILED', `Percobaan login gagal ke-${sessionState.failedAttempts}`);
+        await saveVault();
+
+        if (sessionState.failedAttempts >= 5) {
+          sessionState.lockoutUntil = Date.now() + 30000;
+          banner.textContent = 'Akses dikunci sementara selama 30 detik karena 5x salah sandi.';
+        } else {
+          banner.textContent = `Kata sandi salah untuk peran ${role}. (${sessionState.failedAttempts}/5)`;
+        }
+        banner.classList.remove('hidden');
+        document.getElementById('loginPassword').value = '';
+        return;
+      }
+
+      // Login Sukses
+      sessionState.failedAttempts = 0;
+      sessionState.lockoutUntil = 0;
+      banner.classList.add('hidden');
+      document.getElementById('loginPassword').value = '';
+
+      sessionState.authenticated = true;
+      sessionState.role = role;
+      // Jika ADMIN login, secara default HPP & Laba Kotor disamarkan (bisa dibuka hanya oleh Owner)
+      sessionState.maskSensitive = (role === 'ADMIN');
+
+      addAuditLog(role, 'LOGIN_SUCCESS', `Berhasil masuk sebagai ${role}`);
+      await saveVault();
+
+      applyRolePermissions();
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+
+      populateAllDropdowns();
+      resetTransactionForm();
+      switchTab('dashboard');
+      resetIdleTimer();
+      showToast(`Selamat datang, ${role === 'OWNER' ? 'Owner / Pimpinan' : 'Admin Cabang'}!`, 'success');
+    });
+
+    function lockApp() {
+      if (sessionState.authenticated) {
+        addAuditLog(sessionState.role, 'LOCK_SESSION', 'Sesi layar dikunci.');
+        saveVault();
+      }
+      sessionState.authenticated = false;
+      sessionState.role = null;
+      clearTimeout(sessionState.idleTimer);
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('loginScreen').classList.remove('hidden');
+    }
+
+    function resetIdleTimer() {
+      clearTimeout(sessionState.idleTimer);
+      if (!sessionState.authenticated) return;
+      const mins = Number(appState.settings.idleMinutes) || 15;
+      sessionState.idleTimer = setTimeout(() => {
+        lockApp();
+        showToast('Sesi dikunci otomatis karena tidak ada aktivitas.', 'warning');
+      }, mins * 60 * 1000);
+    }
+
+    ['click', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        if (sessionState.authenticated) resetIdleTimer();
+      }, { passive: true });
+    });
+
+    function applyRolePermissions() {
+      const isOwner = sessionState.role === 'OWNER';
+      document.getElementById('sidebarRoleBadge').textContent = isOwner ? 'OWNER (FULL)' : 'ADMIN CABANG';
+      document.getElementById('headerRolePill').textContent = isOwner ? 'OWNER' : 'ADMIN';
+
+      const privBtn = document.getElementById('togglePrivacyBtn');
+      if (isOwner) {
+        privBtn.classList.remove('hidden');
+        privBtn.classList.add('sm:inline-flex');
+        document.getElementById('privacyBtnText').textContent = sessionState.maskSensitive
+          ? 'Tampilkan HPP/Laba'
+          : 'Sembunyikan HPP/Laba';
+      } else {
+        privBtn.classList.add('hidden');
+        privBtn.classList.remove('sm:inline-flex');
+      }
+
+      // Tombol Hapus Data Contoh hanya untuk Owner
+      const clearSampleBtn = document.getElementById('clearSampleBtn');
+      if (clearSampleBtn) {
+        clearSampleBtn.classList.toggle('hidden', !isOwner);
+      }
+
+      // Ubah password Owner hanya bisa oleh Owner
+      const secRoleSelect = document.getElementById('secTargetRole');
+      if (secRoleSelect) {
+        secRoleSelect.innerHTML = isOwner
+          ? '<option value="OWNER">Owner / Pimpinan</option><option value="ADMIN">Admin Cabang</option>'
+          : '<option value="ADMIN">Admin Cabang</option>';
+      }
+
+      document.getElementById('idleTimeoutSelect').value = String(appState.settings.idleMinutes || 15);
+      document.getElementById('sidebarIdleLabel').textContent = `${appState.settings.idleMinutes || 15} Menit`;
+    }
+
+    function toggleSensitiveMask() {
+      if (sessionState.role !== 'OWNER') {
+        showToast('Hanya Owner yang dapat membuka visibilitas HPP & Laba Kotor.', 'warning');
+        return;
+      }
+      sessionState.maskSensitive = !sessionState.maskSensitive;
+      applyRolePermissions();
+      refreshActiveView();
+    }
+
+    /* =====================================================================
+       7. NAVIGASI TAB & DROPDOWN MASTER DATA
+       ===================================================================== */
+    function switchTab(tabName) {
+      sessionState.activeTab = tabName;
+
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      const activeSec = document.getElementById('tab-' + tabName);
+      if (activeSec) activeSec.classList.remove('hidden');
+
+      const titles = {
+        dashboard: 'Dashboard Penjualan 2027',
+        input: 'Input Transaksi Penjualan',
+        bulanan: 'Laporan Bulanan Jan–Des 2027',
+        rekap: 'Rekap Tahunan & Target Cabang',
+        monitor: 'Monitor Piutang, TAC & Cek Data',
+        master: 'Master Data & Panduan Pengguna',
+        security: 'Keamanan, Backup & Audit Log'
+      };
+      document.getElementById('pageTitle').textContent = titles[tabName] || 'Laporan Penjualan 2027';
+
+      // Update style sidebar desktop
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.className = isCurrent
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold bg-honda-red text-white shadow-sm transition'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition';
+      });
+
+      // Update style bottom nav mobile
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        btn.className = isCurrent
+          ? 'mob-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-extrabold bg-red-50 text-honda-red'
+          : 'mob-nav-btn flex flex-col items-center justify-center py-1.5 px-2 rounded-xl text-[10px] font-semibold text-slate-500 hover:text-slate-900';
+      });
+
+      refreshActiveView();
+    }
+
+    document.querySelectorAll('[data-tab]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+
+    function refreshActiveView() {
+      const tab = sessionState.activeTab;
+      if (tab === 'dashboard') renderDashboard();
+      else if (tab === 'input') recalcFormPreview();
+      else if (tab === 'bulanan') renderMonthlyReport();
+      else if (tab === 'rekap') renderRekapAndTargets();
+      else if (tab === 'monitor') renderMonitorAndCekData();
+      else if (tab === 'master') renderMasterDataManager();
+      else if (tab === 'security') renderAuditLog();
+    }
+
+    function populateAllDropdowns() {
+      const fillSelect = (elId, items, includeAll = false, allLabel = 'SEMUA') => {
+        const el = document.getElementById(elId);
+        if (!el) return;
+        const currentVal = el.value;
+        el.innerHTML = '';
+        if (includeAll) {
+          const opt = document.createElement('option');
+          opt.value = 'ALL';
+          opt.textContent = allLabel;
+          el.appendChild(opt);
+        }
+        items.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item;
+          opt.textContent = item;
+          el.appendChild(opt);
+        });
+        if (currentVal && [...el.options].some(o => o.value === currentVal)) {
+          el.value = currentVal;
+        }
+      };
+
+      fillSelect('dashBranchFilter', appState.master.cabang, true, 'SEMUA CABANG');
+      fillSelect('monthlyBranchFilter', appState.master.cabang, true, 'Semua Cabang');
+      fillSelect('targetBranchSelect', appState.master.cabang, false);
+
+      fillSelect('txCabang', appState.master.cabang);
+      fillSelect('txSales', appState.master.sales);
+      fillSelect('txTipeMotor', appState.master.tipeMotor);
+      fillSelect('txDriver', appState.master.driver);
+      fillSelect('txLeasing', appState.master.leasing);
+      fillSelect('txProgram', appState.master.program);
+    }
+
+    /* =====================================================================
+       8. FORM INPUT & EDIT TRANSAKSI
+       ===================================================================== */
+    function generateNextTxNumber(dateStr) {
+      const m = getMonthFromDateStr(dateStr);
+      const mm = String(m).padStart(2, '0');
+      const countInMonth = appState.transactions.filter(t => getMonthFromDateStr(t.tanggal) === m).length + 1;
+      return `NJS-2027-${mm}-${String(countInMonth).padStart(4, '0')}`;
+    }
+
+    document.getElementById('txTanggal').addEventListener('change', (e) => {
+      if (!document.getElementById('txId').value) {
+        document.getElementById('txNoTransaksi').value = generateNextTxNumber(e.target.value);
+      }
+    });
+
+    function handleJenisChange() {
+      const jenis = document.getElementById('txJenis').value;
+      const leasingSel = document.getElementById('txLeasing');
+      const dpPoInput = document.getElementById('txDpPo');
+      if (jenis === 'CASH') {
+        leasingSel.value = 'CASH';
+        dpPoInput.value = 0;
+      } else if (leasingSel.value === 'CASH') {
+        const firstLeasing = appState.master.leasing.find(l => l !== 'CASH') || 'FIF';
+        leasingSel.value = firstLeasing;
+      }
+      recalcFormPreview();
+    }
+
+    function readFormValues() {
+      return {
+        tanggal: document.getElementById('txTanggal').value,
+        noTransaksi: document.getElementById('txNoTransaksi').value.trim(),
+        cabang: document.getElementById('txCabang').value,
+        sales: document.getElementById('txSales').value,
+        konsumen: document.getElementById('txKonsumen').value.trim().toUpperCase(),
+        tipeMotor: document.getElementById('txTipeMotor').value,
+        driver: document.getElementById('txDriver').value,
+        jenis: document.getElementById('txJenis').value,
+        leasing: document.getElementById('txLeasing').value,
+        program: document.getElementById('txProgram').value,
+        statusKirim: document.getElementById('txStatusKirim').value,
+        otr: Number(document.getElementById('txOtr').value) || 0,
+        dpPo: Number(document.getElementById('txDpPo').value) || 0,
+        potProgram: Number(document.getElementById('txPotProgram').value) || 0,
+        potStck: Number(document.getElementById('txPotStck').value) || 0,
+        diskon: Number(document.getElementById('txDiskon').value) || 0,
+        komisiMakelar: Number(document.getElementById('txKomisiMakelar').value) || 0,
+        pelunasan: Number(document.getElementById('txPelunasan').value) || 0,
+        tglPelunasan: document.getElementById('txTglPelunasan').value,
+        hpp: Number(document.getElementById('txHpp').value) || 0,
+        bbn: Number(document.getElementById('txBbn').value) || 0,
+        insentif: Number(document.getElementById('txInsentif').value) || 0,
+        catatan: document.getElementById('txCatatan').value.trim(),
+        tacDepan: document.getElementById('txTacDepan').value,
+        tglTacDepan: document.getElementById('txTglTacDepan').value,
+        tacBelakang: document.getElementById('txTacBelakang').value,
+        tglTacBelakang: document.getElementById('txTglTacBelakang').value
+      };
+    }
+
+    function recalcFormPreview() {
+      const vals = readFormValues();
+      const calc = computeTransactionMetrics(vals);
+      document.getElementById('prevDpSetor').textContent = formatRupiah(calc.dpSetor);
+      document.getElementById('prevSisaTagihan').textContent = formatRupiah(calc.sisaTagihan);
+      const lunasEl = document.getElementById('prevStatusLunas');
+      lunasEl.textContent = calc.statusPelunasan;
+      lunasEl.className = calc.statusPelunasan === 'LUNAS'
+        ? 'text-base sm:text-lg font-extrabold text-emerald-400 mt-0.5'
+        : 'text-base sm:text-lg font-extrabold text-amber-400 mt-0.5';
+      document.getElementById('prevLabaKotor').textContent = formatRupiah(calc.labaKotor, true);
+    }
+
+    function resetTransactionForm() {
+      document.getElementById('txForm').reset();
+      document.getElementById('txId').value = '';
+      document.getElementById('txTanggal').value = '2027-01-10';
+      document.getElementById('txNoTransaksi').value = generateNextTxNumber('2027-01-10');
+      document.getElementById('txJenis').value = 'DP';
+      handleJenisChange();
+      document.getElementById('formModeBadge').textContent = 'Mode Input Transaksi Baru';
+      document.getElementById('txSubmitBtn').textContent = 'Simpan Transaksi Penjualan';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      recalcFormPreview();
+    }
+
+    function editTransaction(txId) {
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      switchTab('input');
+      document.getElementById('txId').value = tx.id;
+      document.getElementById('txTanggal').value = tx.tanggal;
+      document.getElementById('txNoTransaksi').value = tx.noTransaksi;
+      document.getElementById('txCabang').value = tx.cabang;
+      document.getElementById('txSales').value = tx.sales;
+      document.getElementById('txKonsumen').value = tx.konsumen;
+      document.getElementById('txTipeMotor').value = tx.tipeMotor;
+      document.getElementById('txDriver').value = tx.driver;
+      document.getElementById('txJenis').value = tx.jenis;
+      document.getElementById('txLeasing').value = tx.leasing;
+      document.getElementById('txProgram').value = tx.program;
+      document.getElementById('txStatusKirim').value = tx.statusKirim;
+      document.getElementById('txOtr').value = tx.otr;
+      document.getElementById('txDpPo').value = tx.dpPo;
+      document.getElementById('txPotProgram').value = tx.potProgram;
+      document.getElementById('txPotStck').value = tx.potStck;
+      document.getElementById('txDiskon').value = tx.diskon;
+      document.getElementById('txKomisiMakelar').value = tx.komisiMakelar;
+      document.getElementById('txPelunasan').value = tx.pelunasan;
+      document.getElementById('txTglPelunasan').value = tx.tglPelunasan || '';
+      document.getElementById('txHpp').value = tx.hpp;
+      document.getElementById('txBbn').value = tx.bbn;
+      document.getElementById('txInsentif').value = tx.insentif;
+      document.getElementById('txCatatan').value = tx.catatan || '';
+      document.getElementById('txTacDepan').value = tx.tacDepan || 'BELUM';
+      document.getElementById('txTglTacDepan').value = tx.tglTacDepan || '';
+      document.getElementById('txTacBelakang').value = tx.tacBelakang || 'BELUM';
+      document.getElementById('txTglTacBelakang').value = tx.tglTacBelakang || '';
+
+      document.getElementById('formModeBadge').textContent = `Mode Edit: ${tx.noTransaksi}`;
+      document.getElementById('txSubmitBtn').textContent = 'Simpan Perubahan Transaksi';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      recalcFormPreview();
+    }
+
+    document.getElementById('txForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('txId').value;
+      const vals = readFormValues();
+
+      if (!vals.konsumen) {
+        showToast('Nama konsumen wajib diisi.', 'error');
+        return;
+      }
+      if (vals.otr <= 0) {
+        showToast('Harga OTR harus lebih besar dari Rp 0.', 'error');
+        return;
+      }
+
+      if (editId) {
+        const idx = appState.transactions.findIndex(t => t.id === editId);
+        if (idx !== -1) {
+          appState.transactions[idx] = {
+            ...appState.transactions[idx],
+            ...vals,
+            isSample: false
+          };
+          addAuditLog(sessionState.role, 'UPDATE_TX', `Memperbarui ${vals.noTransaksi} (${vals.konsumen})`);
+          await saveVault();
+          showToast(`Transaksi ${vals.noTransaksi} berhasil diperbarui.`, 'success');
+        }
+      } else {
+        const newTx = {
+          id: 'tx-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          ...vals,
+          noTransaksi: vals.noTransaksi || generateNextTxNumber(vals.tanggal),
+          isSample: false
+        };
+        appState.transactions.push(newTx);
+        addAuditLog(sessionState.role, 'CREATE_TX', `Menambah ${newTx.noTransaksi} - ${newTx.konsumen} (${newTx.cabang})`);
+        await saveVault();
+        showToast(`Transaksi ${newTx.noTransaksi} tersimpan ke laporan bulan ${MONTHS_ID[getMonthFromDateStr(newTx.tanggal) - 1]}.`, 'success');
+      }
+
+      const targetMonth = getMonthFromDateStr(vals.tanggal);
+      resetTransactionForm();
+      sessionState.selectedMonth = targetMonth;
+      switchTab('bulanan');
+    });
+
+    function deleteTransaction(txId) {
+      if (sessionState.role !== 'OWNER') {
+        showToast('Hanya Owner yang memiliki wewenang menghapus transaksi.', 'warning');
+        return;
+      }
+      const tx = appState.transactions.find(t => t.id === txId);
+      if (!tx) return;
+
+      openConfirmModal(
+        'Hapus Transaksi Penjualan?',
+        `Anda akan menghapus permanen transaksi ${tx.noTransaksi} atas nama ${tx.konsumen}. Tindakan ini akan dicatat di Audit Log.`,
+        async () => {
+          appState.transactions = appState.transactions.filter(t => t.id !== txId);
+          addAuditLog(sessionState.role, 'DELETE_TX', `Menghapus ${tx.noTransaksi} (${tx.konsumen})`);
+          await saveVault();
+          showToast(`Transaksi ${tx.noTransaksi} telah dihapus.`, 'info');
+          refreshActiveView();
+        }
+      );
+    }
+
+    /* =====================================================================
+       9. RENDERER DASHBOARD PENJUALAN (DASHBOARD OWNER)
+       ===================================================================== */
+    function renderDashboard() {
+      const monthFilter = document.getElementById('dashMonthFilter').value;
+      const branchFilter = document.getElementById('dashBranchFilter').value;
+
+      const filtered = appState.transactions.filter(tx => {
+        if (tx.statusKirim === 'BATAL') return false;
+        const m = getMonthFromDateStr(tx.tanggal);
+        if (monthFilter !== 'ALL' && m !== Number(monthFilter)) return false;
+        if (branchFilter !== 'ALL' && tx.cabang !== branchFilter) return false;
+        return true;
+      });
+
+      let totalUnit = filtered.length;
+      let totalOtr = 0;
+      let totalLaba = 0;
+      let totalDpSetor = 0;
+      let totalPiutang = 0;
+      let totalKomisi = 0;
+      let totalDiskonPot = 0;
+      let unitCash = 0;
+      let unitKredit = 0;
+      let totalInsentif = 0;
+
+      // Peringatan otomatis
+      let overduePiutangCount = 0;
+      let pendingTacCount = 0;
+      let emptyHppCount = 0;
+      let anomalyCount = 0;
+
+      filtered.forEach(tx => {
+        const c = computeTransactionMetrics(tx);
+        totalOtr += c.otr;
+        totalLaba += c.labaKotor;
+        totalDpSetor += c.dpSetor;
+        totalPiutang += c.sisaTagihan;
+        totalKomisi += c.komisiMakelar;
+        totalDiskonPot += (c.diskon + c.potProgram + c.potStck);
+        totalInsentif += c.insentif;
+
+        if (tx.jenis === 'CASH') unitCash++;
+        else unitKredit++;
+
+        if (c.sisaTagihan > 0) overduePiutangCount++;
+        if (tx.tacDepan !== 'SUDAH' || tx.tacBelakang !== 'SUDAH') pendingTacCount++;
+        if (c.hpp <= 0) emptyHppCount++;
+        if (c.hpp <= 0 || c.otr < c.hpp) anomalyCount++;
+      });
+
+      const avgLaba = totalUnit > 0 ? Math.round(totalLaba / totalUnit) : 0;
+      const pctCash = totalUnit > 0 ? ((unitCash / totalUnit) * 100).toFixed(1) : '0.0';
+
+      // Render 4 Alert Cards
+      const alertsEl = document.getElementById('dashAlertsGrid');
+      alertsEl.innerHTML = `
+        <button type="button" onclick="switchTab('monitor')" class="text-left p-3.5 rounded-2xl border ${overduePiutangCount > 0 ? 'bg-amber-50 border-amber-200 text-amber-950' : 'bg-white border-slate-200 text-slate-700'} hover:shadow-xs transition">
+          <p class="text-[11px] font-bold uppercase opacity-75">Piutang Belum Lunas</p>
+          <p class="text-lg font-extrabold mt-0.5 tabular-nums">${overduePiutangCount} Unit</p>
+          <p class="text-[11px] mt-0.5 opacity-80">Klik untuk pantau tagihan &rarr;</p>
+        </button>
+        <button type="button" onclick="switchTab('monitor')" class="text-left p-3.5 rounded-2xl border ${pendingTacCount > 0 ? 'bg-red-50 border-red-200 text-red-950' : 'bg-white border-slate-200 text-slate-700'} hover:shadow-xs transition">
+          <p class="text-[11px] font-bold uppercase opacity-75">TAC Belum Diserahkan</p>
+          <p class="text-lg font-extrabold mt-0.5 tabular-nums">${pendingTacCount} Unit</p>
+          <p class="text-[11px] mt-0.5 opacity-80">TAC Depan / Belakang BELUM &rarr;</p>
+        </button>
+        <button type="button" onclick="switchTab('monitor')" class="text-left p-3.5 rounded-2xl border ${emptyHppCount > 0 ? 'bg-orange-50 border-orange-200 text-orange-950' : 'bg-white border-slate-200 text-slate-700'} hover:shadow-xs transition">
+          <p class="text-[11px] font-bold uppercase opacity-75">HPP Belum Diisi</p>
+          <p class="text-lg font-extrabold mt-0.5 tabular-nums">${emptyHppCount} Baris</p>
+          <p class="text-[11px] mt-0.5 opacity-80">Periksa kelengkapan HPP &rarr;</p>
+        </button>
+        <button type="button" onclick="switchTab('monitor')" class="text-left p-3.5 rounded-2xl border ${anomalyCount > 0 ? 'bg-slate-900 border-slate-800 text-white' : 'bg-white border-slate-200 text-slate-700'} hover:shadow-xs transition">
+          <p class="text-[11px] font-bold uppercase opacity-75">Cek Integritas Data</p>
+          <p class="text-lg font-extrabold mt-0.5 tabular-nums">${anomalyCount} Temuan</p>
+          <p class="text-[11px] mt-0.5 opacity-80">Audit validasi baris &rarr;</p>
+        </button>
+      `;
+
+      // Render KPI Cards
+      const kpis = [
+        { label: 'Total Unit Terjual', val: `${totalUnit} Unit`, sub: `Cash: ${unitCash} | Kredit: ${unitKredit}`, accent: 'border-l-4 border-l-honda-red' },
+        { label: 'Total Omzet OTR', val: formatRupiah(totalOtr), sub: 'Harga jual OTR bruto', accent: 'border-l-4 border-l-slate-900' },
+        { label: 'Total Laba Kotor', val: formatRupiah(totalLaba, true), sub: 'Margin dealer bersih', accent: 'border-l-4 border-l-emerald-600' },
+        { label: 'Rata-Rata Laba / Unit', val: formatRupiah(avgLaba, true), sub: 'Efisiensi margin per unit', accent: 'border-l-4 border-l-emerald-500' },
+        { label: 'Total DP Setor', val: formatRupiah(totalDpSetor), sub: 'Setoran uang muka & tunai', accent: 'border-l-4 border-l-sky-600' },
+        { label: 'Piutang Belum Lunas', val: formatRupiah(totalPiutang), sub: 'Sisa tagihan PO leasing/cash', accent: 'border-l-4 border-l-amber-500' },
+        { label: 'Porsi Cash vs Kredit', val: `${pctCash}% Cash`, sub: `${unitCash} Tunai / ${unitKredit} Leasing`, accent: 'border-l-4 border-l-indigo-600' },
+        { label: 'Diskon & Potongan', val: formatRupiah(totalDiskonPot), sub: `Komisi: ${formatRupiah(totalKomisi)} | Ins: ${formatRupiah(totalInsentif)}`, accent: 'border-l-4 border-l-slate-400' }
+      ];
+
+      document.getElementById('dashKpiGrid').innerHTML = kpis.map(k => `
+        <div class="bg-white rounded-2xl border border-slate-200 ${k.accent} p-4 shadow-xs">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">${escapeHTML(k.label)}</p>
+          <p class="text-base sm:text-xl font-extrabold text-slate-900 mt-1 tabular-nums truncate">${escapeHTML(k.val)}</p>
+          <p class="text-[11px] text-slate-500 mt-1 truncate">${escapeHTML(k.sub)}</p>
+        </div>
+      `).join('');
+
+      // Render Target vs Realisasi 12 Bulan
+      const targetBody = document.getElementById('dashTargetTableBody');
+      let rowsHtml = '';
+      for (let m = 1; m <= 12; m++) {
+        // Hitung target bulan m (semua cabang atau cabang terpilih)
+        let tgtUnit = 0;
+        let tgtLaba = 0;
+        const branchesToSum = branchFilter === 'ALL' ? appState.master.cabang : [branchFilter];
+        branchesToSum.forEach(c => {
+          const tObj = appState.targets?.[c]?.[m] || { unit: 0, laba: 0 };
+          tgtUnit += Number(tObj.unit) || 0;
+          tgtLaba += Number(tObj.laba) || 0;
+        });
+
+        // Hitung realisasi bulan m
+        const monthTxs = appState.transactions.filter(tx => {
+          if (tx.statusKirim === 'BATAL') return false;
+          if (getMonthFromDateStr(tx.tanggal) !== m) return false;
+          if (branchFilter !== 'ALL' && tx.cabang !== branchFilter) return false;
+          return true;
+        });
+        let realUnit = monthTxs.length;
+        let realOtr = 0;
+        let realLaba = 0;
+        monthTxs.forEach(tx => {
+          const c = computeTransactionMetrics(tx);
+          realOtr += c.otr;
+          realLaba += c.labaKotor;
+        });
+
+        const pctU = tgtUnit > 0 ? ((realUnit / tgtUnit) * 100).toFixed(0) + '%' : '-';
+        const pctL = tgtLaba > 0 ? ((realLaba / tgtLaba) * 100).toFixed(0) + '%' : '-';
+
+        rowsHtml += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3.5 font-bold text-slate-900">${MONTHS_ID[m - 1]}</td>
+            <td class="py-2.5 px-3.5 text-right text-slate-600">${tgtUnit}</td>
+            <td class="py-2.5 px-3.5 text-right font-extrabold text-slate-900">${realUnit}</td>
+            <td class="py-2.5 px-3.5 text-right font-bold ${realUnit >= tgtUnit && tgtUnit > 0 ? 'text-emerald-600' : 'text-slate-600'}">${pctU}</td>
+            <td class="py-2.5 px-3.5 text-right font-semibold">${formatRupiah(realOtr)}</td>
+            <td class="py-2.5 px-3.5 text-right text-slate-600">${formatRupiah(tgtLaba, true)}</td>
+            <td class="py-2.5 px-3.5 text-right font-extrabold text-emerald-700">${formatRupiah(realLaba, true)}</td>
+            <td class="py-2.5 px-3.5 text-right font-bold">${sessionState.maskSensitive ? '••%' : pctL}</td>
+          </tr>
+        `;
+      }
+      targetBody.innerHTML = rowsHtml;
+
+      // Render Breakdown Per Cabang
+      const branchMap = {};
+      appState.master.cabang.forEach(c => branchMap[c] = { unit: 0, otr: 0, laba: 0 });
+      filtered.forEach(tx => {
+        const c = computeTransactionMetrics(tx);
+        if (!branchMap[tx.cabang]) branchMap[tx.cabang] = { unit: 0, otr: 0, laba: 0 };
+        branchMap[tx.cabang].unit++;
+        branchMap[tx.cabang].otr += c.otr;
+        branchMap[tx.cabang].laba += c.labaKotor;
+      });
+      document.getElementById('dashBranchBreakdown').innerHTML = Object.entries(branchMap)
+        .sort((a, b) => b[1].unit - a[1].unit)
+        .map(([name, d]) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3.5 font-bold text-slate-900">${escapeHTML(name)}</td>
+            <td class="py-2.5 px-3.5 text-right font-extrabold">${d.unit}</td>
+            <td class="py-2.5 px-3.5 text-right">${formatRupiah(d.otr)}</td>
+            <td class="py-2.5 px-3.5 text-right font-bold text-emerald-700">${formatRupiah(d.laba, true)}</td>
+          </tr>
+        `).join('');
+
+      // Render Breakdown Per Leasing
+      const leasingMap = {};
+      appState.master.leasing.forEach(l => leasingMap[l] = { unit: 0, otr: 0 });
+      filtered.forEach(tx => {
+        const c = computeTransactionMetrics(tx);
+        if (!leasingMap[tx.leasing]) leasingMap[tx.leasing] = { unit: 0, otr: 0 };
+        leasingMap[tx.leasing].unit++;
+        leasingMap[tx.leasing].otr += c.otr;
+      });
+      document.getElementById('dashLeasingBreakdown').innerHTML = Object.entries(leasingMap)
+        .sort((a, b) => b[1].unit - a[1].unit)
+        .map(([name, d]) => {
+          const share = totalUnit > 0 ? ((d.unit / totalUnit) * 100).toFixed(1) + '%' : '0%';
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3.5 font-bold text-slate-900">${escapeHTML(name)}</td>
+              <td class="py-2.5 px-3.5 text-right font-extrabold">${d.unit}</td>
+              <td class="py-2.5 px-3.5 text-right text-slate-500">${share}</td>
+              <td class="py-2.5 px-3.5 text-right">${formatRupiah(d.otr)}</td>
+            </tr>
+          `;
+        }).join('');
+
+      // Render Breakdown Per Sales
+      const salesMap = {};
+      appState.master.sales.forEach(s => salesMap[s] = { unit: 0, otr: 0, insentif: 0 });
+      filtered.forEach(tx => {
+        const c = computeTransactionMetrics(tx);
+        if (!salesMap[tx.sales]) salesMap[tx.sales] = { unit: 0, otr: 0, insentif: 0 };
+        salesMap[tx.sales].unit++;
+        salesMap[tx.sales].otr += c.otr;
+        salesMap[tx.sales].insentif += c.insentif;
+      });
+      document.getElementById('dashSalesBreakdown').innerHTML = Object.entries(salesMap)
+        .sort((a, b) => b[1].unit - a[1].unit)
+        .map(([name, d]) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3.5 font-bold text-slate-900">${escapeHTML(name)}</td>
+            <td class="py-2.5 px-3.5 text-right font-extrabold">${d.unit}</td>
+            <td class="py-2.5 px-3.5 text-right">${formatRupiah(d.otr)}</td>
+            <td class="py-2.5 px-3.5 text-right font-semibold text-sky-700">${formatRupiah(d.insentif)}</td>
+          </tr>
+        `).join('');
+
+      // Render Breakdown Top Tipe Motor
+      const modelMap = {};
+      filtered.forEach(tx => {
+        const c = computeTransactionMetrics(tx);
+        if (!modelMap[tx.tipeMotor]) modelMap[tx.tipeMotor] = { unit: 0, otr: 0 };
+        modelMap[tx.tipeMotor].unit++;
+        modelMap[tx.tipeMotor].otr += c.otr;
+      });
+      const sortedModels = Object.entries(modelMap).sort((a, b) => b[1].unit - a[1].unit);
+      document.getElementById('dashModelBreakdown').innerHTML = sortedModels.length > 0
+        ? sortedModels.map(([name, d]) => `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2.5 px-3.5 font-bold text-slate-900">${escapeHTML(name)}</td>
+              <td class="py-2.5 px-3.5 text-right font-extrabold">${d.unit}</td>
+              <td class="py-2.5 px-3.5 text-right">${formatRupiah(d.otr)}</td>
+            </tr>
+          `).join('')
+        : `<tr><td colspan="3" class="py-6 text-center text-slate-400">Belum ada unit terjual pada filter ini.</td></tr>`;
+    }
+
+    /* =====================================================================
+       10. RENDERER LAPORAN BULANAN (JAN – DES 2027)
+       ===================================================================== */
+    function renderMonthlyReport() {
+      // Render Bar 12 Bulan
+      const bar = document.getElementById('monthTabBar');
+      bar.innerHTML = MONTHS_SHORT.map((shortName, idx) => {
+        const mNum = idx + 1;
+        const count = appState.transactions.filter(t => getMonthFromDateStr(t.tanggal) === mNum).length;
+        const active = sessionState.selectedMonth === mNum;
+        return `
+          <button type="button" onclick="selectReportMonth(${mNum})" class="py-2 px-1.5 rounded-xl text-center transition border ${active ? 'bg-honda-red text-white border-honda-red font-extrabold shadow-xs' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200 font-bold'}">
+            <div class="text-xs">${shortName}</div>
+            <div class="text-[10px] ${active ? 'text-red-100' : 'text-slate-400'}">${count} unit</div>
+          </button>
+        `;
+      }).join('');
+
+      const m = sessionState.selectedMonth;
+      const search = document.getElementById('monthlySearchInput').value.trim().toLowerCase();
+      const statusF = document.getElementById('monthlyStatusFilter').value;
+      const jenisF = document.getElementById('monthlyJenisFilter').value;
+      const branchF = document.getElementById('monthlyBranchFilter').value;
+
+      const monthRows = appState.transactions
+        .filter(tx => getMonthFromDateStr(tx.tanggal) === m)
+        .filter(tx => {
+          const c = computeTransactionMetrics(tx);
+          if (statusF !== 'ALL' && c.statusPelunasan !== statusF) return false;
+          if (jenisF !== 'ALL' && tx.jenis !== jenisF) return false;
+          if (branchF !== 'ALL' && tx.cabang !== branchF) return false;
+          if (search) {
+            const hay = `${tx.noTransaksi} ${tx.konsumen} ${tx.tipeMotor} ${tx.sales} ${tx.leasing}`.toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+
+      document.getElementById('monthCountBadge').textContent = `${MONTHS_ID[m - 1]} 2027 • ${monthRows.length} Transaksi`;
+
+      // Hitung Ringkasan Bulan
+      let sumOtr = 0, sumDpPo = 0, sumPotProg = 0, sumPotStck = 0, sumDiskon = 0,
+          sumKomisi = 0, sumDpSetor = 0, sumPelunasan = 0, sumSisa = 0,
+          sumHpp = 0, sumBbn = 0, sumInsentif = 0, sumLaba = 0, cashUnits = 0;
+
+      monthRows.forEach(tx => {
+        const c = computeTransactionMetrics(tx);
+        sumOtr += c.otr;
+        sumDpPo += c.dpPo;
+        sumPotProg += c.potProgram;
+        sumPotStck += c.potStck;
+        sumDiskon += c.diskon;
+        sumKomisi += c.komisiMakelar;
+        sumDpSetor += c.dpSetor;
+        sumPelunasan += c.pelunasan;
+        sumSisa += c.sisaTagihan;
+        sumHpp += c.hpp;
+        sumBbn += c.bbn;
+        sumInsentif += c.insentif;
+        sumLaba += c.labaKotor;
+        if (tx.jenis === 'CASH') cashUnits++;
+      });
+
+      document.getElementById('monthlySummaryCards').innerHTML = `
+        <div class="bg-white rounded-xl border border-slate-200 p-3">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Unit Terjual</p>
+          <p class="text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">${monthRows.length} Unit</p>
+          <p class="text-[10px] text-slate-500">Cash: ${cashUnits} | DP: ${monthRows.length - cashUnits}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Total OTR</p>
+          <p class="text-sm sm:text-base font-extrabold text-slate-900 mt-0.5 tabular-nums">${formatRupiah(sumOtr)}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Total DP Setor</p>
+          <p class="text-sm sm:text-base font-extrabold text-sky-700 mt-0.5 tabular-nums">${formatRupiah(sumDpSetor)}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Pelunasan Masuk</p>
+          <p class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5 tabular-nums">${formatRupiah(sumPelunasan)}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Sisa Tagihan</p>
+          <p class="text-sm sm:text-base font-extrabold text-amber-600 mt-0.5 tabular-nums">${formatRupiah(sumSisa)}</p>
+        </div>
+        <div class="bg-white rounded-xl border border-slate-200 p-3">
+          <p class="text-[10px] font-bold uppercase text-slate-500">Laba Kotor Bulan</p>
+          <p class="text-sm sm:text-base font-extrabold text-emerald-700 mt-0.5 tabular-nums">${formatRupiah(sumLaba, true)}</p>
+        </div>
+      `;
+
+      const tbody = document.getElementById('monthlyTableBody');
+      if (monthRows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="31" class="py-10 text-center text-slate-400 font-medium">Tidak ada transaksi penjualan pada bulan ${MONTHS_ID[m - 1]} 2027 sesuai filter.</td></tr>`;
+        document.getElementById('monthlyTableFoot').innerHTML = '';
+        return;
+      }
+
+      tbody.innerHTML = monthRows.map((tx, idx) => {
+        const c = computeTransactionMetrics(tx);
+        const lunasBadge = c.statusPelunasan === 'LUNAS'
+          ? '<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">LUNAS</span>'
+          : '<span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold text-[10px]">BELUM LUNAS</span>';
+
+        const tacDBadge = tx.tacDepan === 'SUDAH'
+          ? '<span class="text-emerald-700 font-bold">SUDAH</span>'
+          : '<span class="text-red-600 font-bold">BELUM</span>';
+
+        const tacBBadge = tx.tacBelakang === 'SUDAH'
+          ? '<span class="text-emerald-700 font-bold">SUDAH</span>'
+          : '<span class="text-red-600 font-bold">BELUM</span>';
+
+        const delBtn = sessionState.role === 'OWNER'
+          ? `<button type="button" onclick="deleteTransaction('${tx.id}')" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-bold text-[11px]">Hapus</button>`
+          : '';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 flex items-center gap-1.5">
+              <button type="button" onclick="editTransaction('${tx.id}')" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-[11px]">Edit</button>
+              ${delBtn}
+            </td>
+            <td class="py-2.5 px-3 font-semibold text-slate-500">${idx + 1}</td>
+            <td class="py-2.5 px-3 font-mono font-bold text-slate-800">${escapeHTML(tx.noTransaksi)}</td>
+            <td class="py-2.5 px-3">${formatDateID(tx.tanggal)}</td>
+            <td class="py-2.5 px-3 font-bold">${escapeHTML(tx.cabang)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHTML(tx.konsumen)}</td>
+            <td class="py-2.5 px-3">${escapeHTML(tx.tipeMotor)}</td>
+            <td class="py-2.5 px-3 font-bold ${tx.jenis === 'CASH' ? 'text-indigo-700' : 'text-slate-700'}">${escapeHTML(tx.jenis)}</td>
+            <td class="py-2.5 px-3">${escapeHTML(tx.leasing)}</td>
+            <td class="py-2.5 px-3">${escapeHTML(tx.program)}</td>
+            <td class="py-2.5 px-3 text-right font-bold">${formatRupiah(c.otr)}</td>
+            <td class="py-2.5 px-3 text-right">${formatRupiah(c.dpPo)}</td>
+            <td class="py-2.5 px-3 text-right">${formatRupiah(c.potProgram)}</td>
+            <td class="py-2.5 px-3 text-right">${formatRupiah(c.potStck)}</td>
+            <td class="py-2.5 px-3 text-right">${formatRupiah(c.diskon)}</td>
+            <td class="py-2.5 px-3 text-right">${formatRupiah(c.komisiMakelar)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold bg-sky-50/70 text-sky-900">${formatRupiah(c.dpSetor)}</td>
+            <td class="py-2.5 px-3 text-right font-bold text-emerald-700">${formatRupiah(c.pelunasan)}</td>
+            <td class="py-2.5 px-3">${formatDateID(tx.tglPelunasan)}</td>
+            <td class="py-2.5 px-3">${lunasBadge}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold bg-amber-50/70 text-amber-900">${formatRupiah(c.sisaTagihan)}</td>
+            <td class="py-2.5 px-3">${tacDBadge}</td>
+            <td class="py-2.5 px-3">${tacBBadge}</td>
+            <td class="py-2.5 px-3 font-semibold">${escapeHTML(tx.sales)}</td>
+            <td class="py-2.5 px-3 text-right">${formatRupiah(c.hpp, true)}</td>
+            <td class="py-2.5 px-3 text-right">${formatRupiah(c.bbn)}</td>
+            <td class="py-2.5 px-3 text-right">${formatRupiah(c.insentif)}</td>
+            <td class="py-2.5 px-3 text-right font-extrabold bg-emerald-50/70 text-emerald-900">${formatRupiah(c.labaKotor, true)}</td>
+            <td class="py-2.5 px-3 font-semibold">${escapeHTML(tx.statusKirim)}</td>
+            <td class="py-2.5 px-3">${escapeHTML(tx.driver)}</td>
+            <td class="py-2.5 px-3 text-slate-500">${escapeHTML(tx.catatan || '-')}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('monthlyTableFoot').innerHTML = `
+        <tr>
+          <td colspan="10" class="py-3 px-3 text-right uppercase">Total ${MONTHS_ID[m - 1]} 2027 (${monthRows.length} Unit):</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumOtr)}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumDpPo)}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumPotProg)}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumPotStck)}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumDiskon)}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumKomisi)}</td>
+          <td class="py-3 px-3 text-right text-sky-900">${formatRupiah(sumDpSetor)}</td>
+          <td class="py-3 px-3 text-right text-emerald-800">${formatRupiah(sumPelunasan)}</td>
+          <td colspan="2"></td>
+          <td class="py-3 px-3 text-right text-amber-900">${formatRupiah(sumSisa)}</td>
+          <td colspan="3"></td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumHpp, true)}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumBbn)}</td>
+          <td class="py-3 px-3 text-right">${formatRupiah(sumInsentif)}</td>
+          <td class="py-3 px-3 text-right text-emerald-900">${formatRupiah(sumLaba, true)}</td>
+          <td colspan="3"></td>
+        </tr>
+      `;
+    }
+
+    function selectReportMonth(m) {
+      sessionState.selectedMonth = m;
+      renderMonthlyReport();
+    }
+
+    /* =====================================================================
+       11. RENDERER REKAP TAHUNAN & TARGET CABANG
+       ===================================================================== */
+    function renderRekapAndTargets() {
+      let totUnit = 0, totCash = 0, totKredit = 0, totOtr = 0, totDp = 0,
+          totLunas = 0, totSisa = 0, totDiskPot = 0, totIns = 0, totLaba = 0;
+
+      let bodyHtml = '';
+      for (let m = 1; m <= 12; m++) {
+        const list = appState.transactions.filter(t => t.statusKirim !== 'BATAL' && getMonthFromDateStr(t.tanggal) === m);
+        let u = list.length, csh = 0, krd = 0, otr = 0, dp = 0, lns = 0, sis = 0, dsk = 0, ins = 0, lba = 0;
+
+        list.forEach(tx => {
+          const calc = computeTransactionMetrics(tx);
+          if (tx.jenis === 'CASH') csh++; else krd++;
+          otr += calc.otr;
+          dp += calc.dpSetor;
+          lns += calc.pelunasan;
+          sis += calc.sisaTagihan;
+          dsk += (calc.diskon + calc.potProgram + calc.potStck);
+          ins += calc.insentif;
+          lba += calc.labaKotor;
+        });
+
+        totUnit += u; totCash += csh; totKredit += krd; totOtr += otr; totDp += dp;
+        totLunas += lns; totSisa += sis; totDiskPot += dsk; totIns += ins; totLaba += lba;
+
+        bodyHtml += `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3.5 font-bold text-slate-900">${MONTHS_ID[m - 1]}</td>
+            <td class="py-2.5 px-3.5 text-right font-extrabold">${u}</td>
+            <td class="py-2.5 px-3.5 text-right">${csh}</td>
+            <td class="py-2.5 px-3.5 text-right">${krd}</td>
+            <td class="py-2.5 px-3.5 text-right font-semibold">${formatRupiah(otr)}</td>
+            <td class="py-2.5 px-3.5 text-right text-sky-700 font-semibold">${formatRupiah(dp)}</td>
+            <td class="py-2.5 px-3.5 text-right text-emerald-700 font-semibold">${formatRupiah(lns)}</td>
+            <td class="py-2.5 px-3.5 text-right text-amber-700 font-semibold">${formatRupiah(sis)}</td>
+            <td class="py-2.5 px-3.5 text-right">${formatRupiah(dsk)}</td>
+            <td class="py-2.5 px-3.5 text-right">${formatRupiah(ins)}</td>
+            <td class="py-2.5 px-3.5 text-right font-extrabold text-emerald-700">${formatRupiah(lba, true)}</td>
+          </tr>
+        `;
+      }
+
+      document.getElementById('rekapTahunanBody').innerHTML = bodyHtml;
+      document.getElementById('rekapTahunanFoot').innerHTML = `
+        <tr>
+          <td class="py-3 px-3.5 uppercase">TOTAL SETAHUN 2027</td>
+          <td class="py-3 px-3.5 text-right">${totUnit}</td>
+          <td class="py-3 px-3.5 text-right">${totCash}</td>
+          <td class="py-3 px-3.5 text-right">${totKredit}</td>
+          <td class="py-3 px-3.5 text-right">${formatRupiah(totOtr)}</td>
+          <td class="py-3 px-3.5 text-right">${formatRupiah(totDp)}</td>
+          <td class="py-3 px-3.5 text-right">${formatRupiah(totLunas)}</td>
+          <td class="py-3 px-3.5 text-right">${formatRupiah(totSisa)}</td>
+          <td class="py-3 px-3.5 text-right">${formatRupiah(totDiskPot)}</td>
+          <td class="py-3 px-3.5 text-right">${formatRupiah(totIns)}</td>
+          <td class="py-3 px-3.5 text-right text-emerald-300">${formatRupiah(totLaba, true)}</td>
+        </tr>
+      `;
+
+      renderTargetEditor();
+    }
+
+    function renderTargetEditor() {
+      const branch = document.getElementById('targetBranchSelect').value || appState.master.cabang[0];
+      const isOwner = sessionState.role === 'OWNER';
+      document.getElementById('targetAccessHint').textContent = isOwner
+        ? 'Anda login sebagai Owner: ubah angka target lalu otomatis tersimpan.'
+        : 'Mode Baca Saja (Hanya Owner yang dapat mengubah angka target cabang).';
+
+      if (!appState.targets[branch]) appState.targets[branch] = {};
+
+      let html = '';
+      for (let m = 1; m <= 12; m++) {
+        const cur = appState.targets[branch][m] || { unit: 0, laba: 0 };
+        const monthTxs = appState.transactions.filter(t => t.statusKirim !== 'BATAL' && t.cabang === branch && getMonthFromDateStr(t.tanggal) === m);
+        const realUnit = monthTxs.length;
+        const realLaba = monthTxs.reduce((acc, t) => acc + computeTransactionMetrics(t).labaKotor, 0);
+
+        html += `
+          <tr>
+            <td class="py-2.5 px-4 font-bold text-slate-900">${MONTHS_ID[m - 1]}</td>
+            <td class="py-2.5 px-4">
+              <input type="number" min="0" value="${cur.unit}" ${isOwner ? '' : 'disabled'}
+                onchange="updateBranchTarget('${escapeHTML(branch)}', ${m}, 'unit', this.value)"
+                class="w-24 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold tabular-nums disabled:bg-slate-100" />
+            </td>
+            <td class="py-2.5 px-4">
+              <input type="number" min="0" step="100000" value="${sessionState.maskSensitive ? 0 : cur.laba}" ${isOwner && !sessionState.maskSensitive ? '' : 'disabled'}
+                onchange="updateBranchTarget('${escapeHTML(branch)}', ${m}, 'laba', this.value)"
+                class="w-36 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold tabular-nums disabled:bg-slate-100" />
+            </td>
+            <td class="py-2.5 px-4 text-right font-extrabold text-slate-900">${realUnit} Unit</td>
+            <td class="py-2.5 px-4 text-right font-bold text-emerald-700">${formatRupiah(realLaba, true)}</td>
+          </tr>
+        `;
+      }
+      document.getElementById('targetEditorBody').innerHTML = html;
+    }
+
+    async function updateBranchTarget(branch, month, field, rawVal) {
+      if (sessionState.role !== 'OWNER') return;
+      if (!appState.targets[branch]) appState.targets[branch] = {};
+      if (!appState.targets[branch][month]) appState.targets[branch][month] = { unit: 0, laba: 0 };
+      appState.targets[branch][month][field] = Math.max(0, Number(rawVal) || 0);
+      addAuditLog('OWNER', 'UPDATE_TARGET', `Ubah target ${field} ${branch} bulan ${MONTHS_SHORT[month - 1]} menjadi ${rawVal}`);
+      await saveVault();
+      showToast(`Target ${branch} (${MONTHS_SHORT[month - 1]}) diperbarui.`, 'success');
+    }
+
+    /* =====================================================================
+       12. RENDERER MONITOR PIUTANG, TAC & CEK DATA
+       ===================================================================== */
+    function renderMonitorAndCekData() {
+      let totalPiutang = 0;
+      let countPiutang = 0;
+      let countTac = 0;
+      const anomalies = [];
+      const monitorRows = [];
+
+      appState.transactions.forEach(tx => {
+        if (tx.statusKirim === 'BATAL') return;
+        const c = computeTransactionMetrics(tx);
+
+        if (c.sisaTagihan > 0) {
+          totalPiutang += c.sisaTagihan;
+          countPiutang++;
+        }
+        if (tx.tacDepan !== 'SUDAH' || tx.tacBelakang !== 'SUDAH') {
+          countTac++;
+        }
+        if (c.sisaTagihan > 0 || tx.tacDepan !== 'SUDAH' || tx.tacBelakang !== 'SUDAH') {
+          monitorRows.push({ tx, c });
+        }
+
+        // Cek Anomali Data
+        if (c.hpp <= 0) {
+          anomalies.push({ tx, issue: 'HPP masih kosong atau Rp 0 (Laba kotor tidak akurat).' });
+        }
+        if (c.hpp > 0 && c.otr < c.hpp) {
+          anomalies.push({ tx, issue: 'Harga OTR lebih kecil daripada HPP unit (potensi rugi/salah ketik).' });
+        }
+        if (tx.tglPelunasan && c.pelunasan <= 0) {
+          anomalies.push({ tx, issue: 'Tanggal pelunasan sudah diisi namun nominal pelunasan Rp 0.' });
+        }
+      });
+
+      document.getElementById('monPiutangTotal').textContent = formatRupiah(totalPiutang);
+      document.getElementById('monPiutangCount').textContent = `${countPiutang} unit belum lunas`;
+      document.getElementById('monTacCount').textContent = `${countTac} Unit`;
+      document.getElementById('monAnomalyCount').textContent = `${anomalies.length} Temuan`;
+
+      const cekList = document.getElementById('cekDataList');
+      if (anomalies.length === 0) {
+        cekList.innerHTML = `<div class="p-4 text-xs text-emerald-700 font-bold">Semua baris transaksi lulus pemeriksaan validasi otomatis.</div>`;
+      } else {
+        cekList.innerHTML = anomalies.map(a => `
+          <div class="p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50">
+            <div>
+              <span class="font-mono text-xs font-extrabold text-slate-900">${escapeHTML(a.tx.noTransaksi)}</span>
+              <span class="text-xs font-bold text-slate-700 ml-2">${escapeHTML(a.tx.konsumen)} (${escapeHTML(a.tx.cabang)})</span>
+              <p class="text-xs text-red-700 mt-0.5">${escapeHTML(a.issue)}</p>
+            </div>
+            <button type="button" onclick="editTransaction('${a.tx.id}')" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold self-start sm:self-auto">
+              Perbaiki Data
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const monBody = document.getElementById('monitorTableBody');
+      if (monitorRows.length === 0) {
+        monBody.innerHTML = `<tr><td colspan="10" class="py-8 text-center text-slate-400">Tidak ada piutang tertunggak maupun TAC yang tertunda.</td></tr>`;
+      } else {
+        monBody.innerHTML = monitorRows.map(({ tx, c }) => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3.5">
+              <button type="button" onclick="editTransaction('${tx.id}')" class="px-2.5 py-1 rounded-lg bg-honda-red text-white font-bold text-[11px]">Update Lunas/TAC</button>
+            </td>
+            <td class="py-2.5 px-3.5 font-mono font-bold">${escapeHTML(tx.noTransaksi)}</td>
+            <td class="py-2.5 px-3.5">${formatDateID(tx.tanggal)}</td>
+            <td class="py-2.5 px-3.5 font-bold">${escapeHTML(tx.cabang)}</td>
+            <td class="py-2.5 px-3.5 font-bold text-slate-900">${escapeHTML(tx.konsumen)}</td>
+            <td class="py-2.5 px-3.5">${escapeHTML(tx.leasing)}</td>
+            <td class="py-2.5 px-3.5 text-right font-extrabold ${c.sisaTagihan > 0 ? 'text-amber-700' : 'text-emerald-700'}">${formatRupiah(c.sisaTagihan)}</td>
+            <td class="py-2.5 px-3.5 font-bold ${tx.tacDepan === 'SUDAH' ? 'text-emerald-700' : 'text-red-600'}">${escapeHTML(tx.tacDepan)}</td>
+            <td class="py-2.5 px-3.5 font-bold ${tx.tacBelakang === 'SUDAH' ? 'text-emerald-700' : 'text-red-600'}">${escapeHTML(tx.tacBelakang)}</td>
+            <td class="py-2.5 px-3.5">${escapeHTML(tx.sales)}</td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    /* =====================================================================
+       13. RENDERER MASTER DATA & RESET DATA CONTOH
+       ===================================================================== */
+    function renderMasterDataManager() {
+      const categories = [
+        { key: 'cabang', title: 'Cabang / POS' },
+        { key: 'sales', title: 'Kapos / Sales' },
+        { key: 'leasing', title: 'Leasing / Pembiayaan' },
+        { key: 'tipeMotor', title: 'Tipe Motor Honda' },
+        { key: 'driver', title: 'Driver Pengiriman' },
+        { key: 'program', title: 'Program Penjualan' }
+      ];
+
+      const isOwner = sessionState.role === 'OWNER';
+      const grid = document.getElementById('masterDataGrid');
+
+      grid.innerHTML = categories.map(cat => {
+        const list = appState.master[cat.key] || [];
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex items-center justify-between border-b border-slate-100 pb-2 mb-2.5">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-900">${escapeHTML(cat.title)}</h3>
+                <span class="text-[11px] font-bold text-slate-400">${list.length} item</span>
+              </div>
+              <div class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto">
+                ${list.map(item => `
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-semibold">
+                    <span>${escapeHTML(item)}</span>
+                    ${isOwner ? `<button type="button" onclick="removeMasterItem('${cat.key}', '${escapeHTML(item)}')" class="text-slate-400 hover:text-red-600 font-bold">&times;</button>` : ''}
+                  </span>
+                `).join('')}
+              </div>
+            </div>
+            ${isOwner ? `
+              <form onsubmit="addMasterItem(event, '${cat.key}')" class="flex gap-1.5 pt-2 border-t border-slate-100">
+                <input type="text" required maxlength="50" placeholder="Tambah ${escapeHTML(cat.title)}..." class="flex-1 min-w-0 rounded-xl border border-slate-300 px-3 py-1.5 text-xs" />
+                <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">+</button>
+              </form>
+            ` : `<p class="text-[11px] text-slate-400 pt-2 border-t border-slate-100">Hanya Owner yang dapat menambah/menghapus master.</p>`}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function addMasterItem(e, key) {
+      e.preventDefault();
+      if (sessionState.role !== 'OWNER') return;
+      const input = e.target.querySelector('input');
+      let val = input.value.trim();
+      if (!val) return;
+      if (key !== 'tipeMotor') val = val.toUpperCase();
+
+      if (!appState.master[key].includes(val)) {
+        appState.master[key].push(val);
+        addAuditLog('OWNER', 'ADD_MASTER', `Menambah ${val} ke master ${key}`);
+        await saveVault();
+        populateAllDropdowns();
+        renderMasterDataManager();
+        showToast(`Berhasil menambahkan "${val}".`, 'success');
+      }
+      input.value = '';
+    }
+
+    async function removeMasterItem(key, val) {
+      if (sessionState.role !== 'OWNER') return;
+      appState.master[key] = appState.master[key].filter(x => x !== val);
+      addAuditLog('OWNER', 'REMOVE_MASTER', `Menghapus ${val} dari master ${key}`);
+      await saveVault();
+      populateAllDropdowns();
+      renderMasterDataManager();
+      showToast(`Item "${val}" dihapus dari master.`, 'info');
+    }
+
+    function confirmClearSampleData() {
+      if (sessionState.role !== 'OWNER') {
+        showToast('Hanya Owner yang dapat menghapus data contoh.', 'warning');
+        return;
+      }
+      openConfirmModal(
+        'Hapus Data Contoh Awal?',
+        'Seluruh transaksi bertanda contoh (sample) akan dihapus sehingga laporan siap diisi data aktual PT Nusantara Jaya Sempurna 2027.',
+        async () => {
+          const before = appState.transactions.length;
+          appState.transactions = appState.transactions.filter(t => !t.isSample);
+          const removed = before - appState.transactions.length;
+          addAuditLog('OWNER', 'CLEAR_SAMPLE', `Menghapus ${removed} data contoh awal.`);
+          await saveVault();
+          showToast(`${removed} data contoh berhasil dibersihkan.`, 'success');
+          refreshActiveView();
+        }
+      );
+    }
+
+    /* =====================================================================
+       14. KEAMANAN: UBAH PASSWORD, BACKUP/RESTORE TERENKRIPSI & AUDIT LOG
+       ===================================================================== */
+    document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const targetRole = document.getElementById('secTargetRole').value;
+      const newPwd = document.getElementById('secNewPassword').value;
+
+      if (sessionState.role !== 'OWNER' && targetRole === 'OWNER') {
+        showToast('Admin tidak memiliki izin mengubah kata sandi Owner.', 'error');
+        return;
+      }
+      if (newPwd.length < 6) {
+        showToast('Kata sandi minimal 6 karakter.', 'error');
+        return;
+      }
+
+      const raw = localStorage.getItem(STORAGE_KEY_AUTH);
+      const authData = raw ? JSON.parse(raw) : {};
+      const newSalt = generateRandomHex(16);
+      authData[targetRole] = {
+        salt: newSalt,
+        hash: await sha256Hex(newSalt + ':' + newPwd)
+      };
+      localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify(authData));
+
+      addAuditLog(sessionState.role, 'CHANGE_PASSWORD', `Kata sandi untuk peran ${targetRole} diperbarui.`);
+      await saveVault();
+      document.getElementById('secNewPassword').value = '';
+      renderAuditLog();
+      showToast(`Kata sandi ${targetRole} berhasil diperbarui.`, 'success');
+    });
+
+    async function updateIdleTimeout() {
+      const mins = Number(document.getElementById('idleTimeoutSelect').value) || 15;
+      appState.settings.idleMinutes = mins;
+      addAuditLog(sessionState.role, 'UPDATE_IDLE', `Batas auto-lock diatur ke ${mins} menit.`);
+      await saveVault();
+      applyRolePermissions();
+      resetIdleTimer();
+      showToast(`Auto-lock diatur ke ${mins} menit.`, 'success');
+    }
+
+    async function exportEncryptedBackup() {
+      const customKey = document.getElementById('backupPassphrase').value.trim();
+      const pass = customKey || INTERNAL_SECRET;
+      const encryptedBlob = await encryptPayload(appState, pass);
+      const exportWrapper = {
+        app: 'PT_NUSANTARA_JAYA_SEMPURNA_SALES_2027',
+        exportedAt: new Date().toISOString(),
+        customKeyProtected: Boolean(customKey),
+        vault: encryptedBlob
+      };
+
+      const blob = new Blob([JSON.stringify(exportWrapper, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `NJS_Laporan_Penjualan_2027_Backup_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+
+      addAuditLog(sessionState.role, 'EXPORT_BACKUP', 'Mengunduh file backup terenkripsi AES-256.');
+      await saveVault();
+      renderAuditLog();
+      showToast('File backup terenkripsi berhasil diunduh.', 'success');
+    }
+
+    function handleRestoreFile(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (sessionState.role !== 'OWNER') {
+        showToast('Hanya Owner yang dapat melakukan restore database.', 'warning');
+        event.target.value = '';
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed.app !== 'PT_NUSANTARA_JAYA_SEMPURNA_SALES_2027' || !parsed.vault) {
+            throw new Error('File bukan format backup resmi PT Nusantara Jaya Sempurna.');
+          }
+          const customKey = document.getElementById('backupPassphrase').value.trim();
+          const pass = customKey || INTERNAL_SECRET;
+          const restoredData = await decryptPayload(parsed.vault, pass);
+
+          openConfirmModal(
+            'Pulihkan Data dari Backup?',
+            `Ditemukan ${restoredData.transactions?.length || 0} transaksi valid. Data saat ini akan digantikan oleh file backup.`,
+            async () => {
+              appState = restoredData;
+              addAuditLog('OWNER', 'RESTORE_BACKUP', `Memulihkan database dari file ${file.name}`);
+              await saveVault();
+              populateAllDropdowns();
+              refreshActiveView();
+              showToast('Database berhasil dipulihkan dan diverifikasi.', 'success');
+            }
+          );
+        } catch (err) {
+          showToast('Restore ditolak: ' + err.message, 'error');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function renderAuditLog() {
+      const tbody = document.getElementById('auditLogBody');
+      tbody.innerHTML = appState.auditLogs.map(log => `
+        <tr class="hover:bg-slate-50">
+          <td class="py-2 px-3.5 font-mono text-[11px] text-slate-500 whitespace-nowrap">${escapeHTML(log.time)}</td>
+          <td class="py-2 px-3.5 font-bold text-slate-800">${escapeHTML(log.role)}</td>
+          <td class="py-2 px-3.5 font-mono font-bold text-honda-red">${escapeHTML(log.action)}</td>
+          <td class="py-2 px-3.5 text-slate-700">${escapeHTML(log.detail)}</td>
+        </tr>
+      `).join('');
+    }
+
+    /* =====================================================================
+       15. EKSPOR CSV (BULANAN & SETAHUN)
+       ===================================================================== */
+    function buildCSVFromRows(rows) {
+      const headers = [
+        'NO', 'NO_TRANSAKSI', 'TANGGAL', 'DRIVER', 'DP_CASH', 'CABANG', 'NAMA_KONSUMEN',
+        'TIPE_MOTOR', 'LEASING', 'PROGRAM', 'OTR', 'DP_PO', 'POTONGAN_PROGRAM',
+        'POTONGAN_STCK', 'DISKON', 'KOMISI_MAKELAR', 'DP_SETOR', 'PELUNASAN_DITERIMA',
+        'TGL_PELUNASAN', 'STATUS_PELUNASAN', 'SISA_TAGIHAN', 'TAC_DEPAN', 'TGL_TAC_DEPAN',
+        'TAC_BELAKANG', 'TGL_TAC_BELAKANG', 'KAPOS_SALES', 'HPP', 'BBN', 'INSENTIF_SALES',
+        'LABA_KOTOR_UNIT', 'STATUS_KIRIM', 'CATATAN'
+      ];
+
+      const escCsv = (val) => `"${String(val ?? '').replace(/"/g, '""')}"`;
+      const lines = [headers.join(',')];
+
+      rows.forEach((tx, idx) => {
+        const c = computeTransactionMetrics(tx);
+        const row = [
+          idx + 1, tx.noTransaksi, formatDateID(tx.tanggal), tx.driver, tx.jenis, tx.cabang,
+          tx.konsumen, tx.tipeMotor, tx.leasing, tx.program, c.otr, c.dpPo, c.potProgram,
+          c.potStck, c.diskon, c.komisiMakelar, c.dpSetor, c.pelunasan, formatDateID(tx.tglPelunasan),
+          c.statusPelunasan, c.sisaTagihan, tx.tacDepan, formatDateID(tx.tglTacDepan),
+          tx.tacBelakang, formatDateID(tx.tglTacBelakang), tx.sales,
+          sessionState.maskSensitive ? 0 : c.hpp,
+          c.bbn, c.insentif,
+          sessionState.maskSensitive ? 0 : c.labaKotor,
+          tx.statusKirim, tx.catatan
+        ];
+        lines.push(row.map(escCsv).join(','));
+      });
+
+      return '\uFEFF' + lines.join('\r\n');
+    }
+
+    function downloadCSVFile(csvContent, fileName) {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCurrentMonthCSV() {
+      const m = sessionState.selectedMonth;
+      const rows = appState.transactions
+        .filter(t => getMonthFromDateStr(t.tanggal) === m)
+        .sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      const csv = buildCSVFromRows(rows);
+      downloadCSVFile(csv, `NJS_Laporan_Penjualan_${MONTHS_SHORT[m - 1]}_2027.csv`);
+      addAuditLog(sessionState.role, 'EXPORT_CSV', `Export CSV bulan ${MONTHS_ID[m - 1]} 2027 (${rows.length} baris)`);
+      saveVault();
+      showToast(`CSV bulan ${MONTHS_ID[m - 1]} berhasil diunduh.`, 'success');
+    }
+
+    function exportAllCSV() {
+      const rows = [...appState.transactions].sort((a, b) => a.tanggal.localeCompare(b.tanggal));
+      const csv = buildCSVFromRows(rows);
+      downloadCSVFile(csv, `NJS_Laporan_Penjualan_SETAHUN_2027.csv`);
+      addAuditLog(sessionState.role, 'EXPORT_CSV_ALL', `Export CSV setahun 2027 (${rows.length} baris)`);
+      saveVault();
+      showToast(`CSV setahun 2027 (${rows.length} transaksi) berhasil diunduh.`, 'success');
+    }
+
+    /* =====================================================================
+       16. BOOTSTRAP APLIKASI SAAT HALAMAN DIMUAT
+       ===================================================================== */
+    window.addEventListener('DOMContentLoaded', async () => {
+      await initAuthStore();
+      await loadVault();
+    });
+  </script>
+</body>
+</html>
