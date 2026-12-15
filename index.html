@@ -1233,7 +1233,7 @@
               <div class="space-y-2.5 pt-1">
                 <button type="button" onclick="downloadEncryptedBackup()"
                   class="btn-spring w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-                  Download Backup (.json)
+                  Download Backup Terenkripsi (.json)
                 </button>
                 <label class="btn-spring block w-full py-2.5 px-4 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 text-xs font-bold text-center cursor-pointer">
                   Restore dari File Backup (.json)
@@ -3311,125 +3311,6 @@
         document.addEventListener(evt, resetIdleTimer, { passive: true });
       });
     });
-  </script>
-  <!-- TAMBAHAN: Berkas, Umur Piutang, Kwitansi, Arsip Void, Pengingat Backup -->
-  <script>
-  (() => {
-    const side = document.querySelector('aside .nav-btn[data-tab="panduan"]');
-    const addBtn = (ref, label) => {
-      if (!ref) return;
-      const b = ref.cloneNode(false);
-      b.dataset.tab = 'berkas';
-      b.textContent = label;
-      ref.parentNode.appendChild(b);
-    };
-    addBtn(side, '10. Berkas & Tagihan');
-    addBtn([...document.querySelectorAll('.nav-btn')].find(b => !b.closest('aside')), 'Berkas');
-
-    const sec = document.createElement('section');
-    sec.id = 'tab-berkas';
-    sec.className = 'tab-panel hidden space-y-4';
-    document.getElementById('tab-dashboard').parentNode.appendChild(sec);
-
-    const FIELDS = [['hp', 'No. HP'], ['rangka', 'No. Rangka'], ['mesin', 'No. Mesin']];
-    const DOCS = [['stnk', 'STNK'], ['bpkb', 'BPKB']];
-    const STATUS = ['BELUM', 'PROSES', 'DI DEALER', 'DISERAHKAN'];
-    const days = d => d ? Math.max(0, Math.floor((Date.now() - new Date(d + 'T00:00:00+07:00')) / 864e5)) : 0;
-    const find = id => getScopedTransactions().find(t => t.id === id);
-    const extra = id => (state.extras || {})[id] || {};
-
-    function render() {
-      const can = getRolePermissions(currentRole).canInput;
-      const list = getScopedTransactions();
-      const age = [0, 0, 0];
-      list.forEach(t => {
-        const s = computeTransactionMetrics(t).sisaTagihan, d = days(t.tanggal);
-        if (s > 0) age[d <= 30 ? 0 : d <= 60 ? 1 : 2] += s;
-      });
-      const last = state.lastBackup, stale = !last || Date.now() - last > 7 * 864e5;
-      const scope = getAllowedBranchScope();
-      const voided = (state.voidedTransactions || []).filter(t => scope === 'SEMUA' || t.cabang === scope);
-
-      sec.innerHTML = `
-        ${stale ? '<p class="p-3 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">Backup belum dibuat dalam 7 hari terakhir. Unduh di menu Keamanan.</p>' : ''}
-        <div class="grid grid-cols-3 gap-2">${['0–30 hari', '31–60 hari', 'Di atas 60 hari'].map((l, i) =>
-          `<div class="bg-white border rounded-xl p-3"><div class="text-xs text-slate-500">Piutang ${l}</div><div class="font-extrabold text-sm">${formatRupiah(age[i])}</div></div>`).join('')}</div>
-        <input id="berkasCari" class="w-full border rounded-xl px-3 py-2 text-sm" placeholder="Cari konsumen, no. transaksi, atau no. rangka">
-        <div class="space-y-2">${list.length ? list.map(t => {
-          const x = extra(t.id), s = computeTransactionMetrics(t).sisaTagihan;
-          return `<div class="berkas-row bg-white border rounded-xl p-3 text-xs space-y-2" data-id="${escapeHtml(t.id)}" data-q="${escapeHtml([t.id, t.konsumen, x.rangka].join(' ').toLowerCase())}">
-            <div class="font-bold">${escapeHtml(t.konsumen)}, ${escapeHtml(t.tipeMotor)} (${escapeHtml(t.id)}, ${escapeHtml(t.cabang)})
-              <span class="${s > 0 ? 'text-red-600' : 'text-emerald-700'}">${s > 0 ? 'Sisa ' + formatRupiah(s) + ', ' + days(t.tanggal) + ' hari' : 'Lunas'}</span></div>
-            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-              ${FIELDS.map(([k, l]) => `<label>${l}<input data-k="${k}" value="${escapeHtml(x[k] || '')}" ${can ? '' : 'disabled'} class="w-full border rounded-lg px-2 py-1"></label>`).join('')}
-              ${DOCS.map(([k, l]) => `<label>${l}<select data-k="${k}" ${can ? '' : 'disabled'} class="w-full border rounded-lg px-2 py-1">${STATUS.map(o => `<option ${x[k] === o ? 'selected' : ''}>${o}</option>`).join('')}</select></label>`).join('')}
-            </div>
-            <button type="button" data-a="kwitansi" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-bold">Cetak kwitansi</button>
-            ${s > 0 ? '<button type="button" data-a="wa" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Tagih via WhatsApp</button>' : ''}
-          </div>`;
-        }).join('') : '<p class="text-sm text-slate-500">Belum ada transaksi. Input dulu di menu Input Transaksi.</p>'}</div>
-        <div class="bg-white border rounded-xl p-3 text-xs overflow-x-auto"><h3 class="font-extrabold mb-2">Arsip transaksi void (${voided.length})</h3>
-          ${voided.map(t => `<div class="border-t py-1">${escapeHtml(t.id)}, ${escapeHtml(t.konsumen)}, ${formatRupiah(t.otr)}, dibatalkan ${escapeHtml(t.voidedAt)} oleh ${escapeHtml(t.voidedBy)}</div>`).join('') || 'Belum ada.'}</div>`;
-    }
-
-    sec.addEventListener('input', e => {
-      if (e.target.id !== 'berkasCari') return;
-      const q = e.target.value.toLowerCase();
-      sec.querySelectorAll('.berkas-row').forEach(r => r.hidden = !r.dataset.q.includes(q));
-    });
-
-    sec.addEventListener('change', async e => {
-      const k = e.target.dataset.k;
-      if (!k || !getRolePermissions(currentRole).canInput) return;
-      const id = e.target.closest('.berkas-row').dataset.id;
-      if (!find(id)) return;
-      const v = e.target.value.trim().toUpperCase();
-      if ((k === 'rangka' || k === 'mesin') && v &&
-          Object.entries(state.extras || {}).some(([i, x]) => i !== id && x[k] === v)) {
-        showToast(`No. ${k} sudah dipakai di transaksi lain.`, 'error');
-        e.target.value = extra(id)[k] || '';
-        return;
-      }
-      state.extras = { ...state.extras, [id]: { ...extra(id), [k]: v } };
-      logAudit('UPDATE_BERKAS', `${id}: ${k} = ${v}`);
-      await saveState();
-      showToast('Tersimpan.', 'success');
-    });
-
-    sec.addEventListener('click', e => {
-      const a = e.target.dataset.a;
-      if (!a) return;
-      const t = find(e.target.closest('.berkas-row').dataset.id);
-      if (!t) return;
-      const x = extra(t.id), m = computeTransactionMetrics(t);
-      if (a === 'wa') {
-        const hp = (x.hp || '').replace(/\D/g, '').replace(/^0/, '62');
-        if (!hp) return showToast('Isi No. HP konsumen dulu.', 'error');
-        const msg = `Yth. Bapak/Ibu ${t.konsumen}, sisa pembayaran unit ${t.tipeMotor} (${t.id}) sebesar ${formatRupiah(m.sisaTagihan)}. Mohon konfirmasi jadwal pelunasan. Terima kasih. PT Nusantara Jaya Sempurna`;
-        window.open(`https://wa.me/${hp}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener');
-        return;
-      }
-      const w = window.open('', '_blank');
-      if (!w) return showToast('Izinkan pop-up untuk mencetak.', 'error');
-      const rows = [['No. Transaksi', t.id], ['Tanggal', t.tanggal], ['Diterima dari', t.konsumen], ['Unit', t.tipeMotor],
-        ['No. Rangka / Mesin', `${x.rangka || '-'} / ${x.mesin || '-'}`], ['DP setor', formatRupiah(m.dpSetor)],
-        ...(t.jenis === 'CASH' ? [] : [['Pelunasan', formatRupiah(t.pelunasan || 0)]]), ['Sisa tagihan', formatRupiah(m.sisaTagihan)]];
-      w.document.write(`<title>Kwitansi ${escapeHtml(t.id)}</title><body style="font-family:Arial;max-width:600px;margin:24px auto"><h2>PT NUSANTARA JAYA SEMPURNA</h2><h3>KWITANSI PEMBAYARAN</h3><table cellpadding="6">${rows.map(r => `<tr><td>${r[0]}</td><td>: <b>${escapeHtml(String(r[1]))}</b></td></tr>`).join('')}</table><p style="display:flex;justify-content:space-between;margin-top:64px"><span>Konsumen<br><br><br>(..................)</span><span>Kasir<br><br><br>(..................)</span></p></body>`);
-      w.document.close();
-      w.print();
-    });
-
-    const oldSwitch = switchTab;
-    switchTab = name => {
-      oldSwitch(name);
-      if (name !== 'berkas') return;
-      document.getElementById('pageTitle').textContent = 'Berkas & Tagihan';
-      document.getElementById('pageSubtitle').textContent = 'STNK, BPKB, nomor rangka/mesin, umur piutang, kwitansi';
-      render();
-    };
-    const oldBackup = downloadEncryptedBackup;
-    downloadEncryptedBackup = () => { state.lastBackup = Date.now(); oldBackup(); };
-  })();
   </script>
 </body>
 </html>
