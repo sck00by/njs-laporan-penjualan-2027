@@ -283,7 +283,7 @@
 
         <button type="button" data-tab="monthly" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
-          <span>3. Laporan Jan–Des</span>
+          <span>3. Laporan Penjualan</span>
         </button>
 
         <button type="button" data-tab="rekap" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left">
@@ -291,29 +291,24 @@
           <span>4. Rekap Tahunan & Target</span>
         </button>
 
-        <button type="button" data-tab="printcenter" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left">
-          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-          <span>5. Cetak & PDF Laporan</span>
-        </button>
-
         <button type="button" data-tab="monitor" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-          <span>6. Monitor Piutang & TAC</span>
+          <span>5. Monitor Piutang & TAC</span>
         </button>
 
         <button type="button" data-tab="master" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
-          <span>7. Master Data</span>
+          <span>6. Master Data</span>
         </button>
 
         <button type="button" data-tab="security" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <span>8. User, Hak Akses & Audit</span>
+          <span>7. User, Hak Akses & Audit</span>
         </button>
 
         <button type="button" data-tab="panduan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-left">
           <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-          <span>9. Panduan & Integritas</span>
+          <span>8. Panduan & Integritas</span>
         </button>
       </nav>
 
@@ -367,7 +362,7 @@
             <span id="headerRoleBadge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-200">
               SUPERUSER
             </span>
-            <button type="button" onclick="switchTab('printcenter')"
+            <button type="button" onclick="printCurrentViewAsPDF(document.getElementById('pageTitle').textContent)"
               class="btn-spring px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold shadow-sm flex items-center gap-1.5">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
               <span class="hidden sm:inline">Print / PDF</span>
@@ -824,7 +819,7 @@
         <!-- =============================================================== -->
         <section id="tab-monthly" class="tab-panel hidden page-transition space-y-5">
           <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-4 no-print">
-            <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1" id="monthPillsContainer"></div>
+            <div class="flex flex-wrap items-end gap-3 text-xs font-bold text-slate-600"><label>Dari bulan<select id="monthFrom" onchange="selectReportRange()" class="block border rounded-xl px-3 py-2"></select></label><label>Sampai bulan<select id="monthTo" onchange="selectReportRange()" class="block border rounded-xl px-3 py-2"></select></label></div>
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100">
               <div class="flex flex-wrap items-center gap-2">
@@ -841,10 +836,10 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="printCurrentViewAsPDF('Laporan Penjualan Bulanan — ' + MONTHS_FULL[parseInt(selectedMonth,10)-1] + ' 2027')"
+                <button type="button" onclick="printCurrentViewAsPDF('Laporan Penjualan — ' + periodLabel())"
                   class="btn-spring px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-                  Print / PDF Bulan Ini
+                  Print / PDF Periode Ini
                 </button>
                 <button type="button" onclick="exportMonthlyCSV()"
                   class="superadmin-only-csv hidden btn-spring px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
@@ -968,97 +963,6 @@
         <!-- =============================================================== -->
         <!-- TAB 5: PUSAT CETAK & EXPORT PDF LAPORAN RESMI                   -->
         <!-- =============================================================== -->
-        <section id="tab-printcenter" class="tab-panel hidden page-transition space-y-6">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
-            <div class="border-b border-slate-200 pb-4">
-              <h3 class="text-base sm:text-lg font-extrabold text-slate-900">Pusat Cetak & Simpan Laporan PDF</h3>
-              <p class="text-xs text-slate-500 mt-0.5">Pilih jenis laporan resmi PT Nusantara Jaya Sempurna di bawah ini untuk dicetak langsung ke printer atau disimpan sebagai file <strong>PDF</strong> (pilih tujuan <em>"Save as PDF"</em> pada dialog cetak).</p>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <!-- Kartu PDF 1: Dashboard -->
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between space-y-4">
-                <div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-honda-red">PDF RINGKASAN EKSEKUTIF</span>
-                  <h4 class="text-sm font-extrabold text-slate-900 mt-2">1. Laporan Dashboard & Grafik</h4>
-                  <p class="text-xs text-slate-600 mt-1">Mencetak KPI penjualan bulan aktif (WIB), grafik Target vs Realisasi, serta rekapitulasi per Cabang, Leasing, Sales, dan Tipe Motor.</p>
-                </div>
-                <button type="button" onclick="navigateAndPrintPDF('dashboard', 'Laporan Ringkasan Dashboard Penjualan 2027')"
-                  class="btn-spring w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-                  Cetak / Simpan PDF Dashboard
-                </button>
-              </div>
-
-              <!-- Kartu PDF 2: Laporan Bulanan -->
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between space-y-4">
-                <div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">PDF RINCIAN TRANSAKSI</span>
-                  <h4 class="text-sm font-extrabold text-slate-900 mt-2">2. Laporan Penjualan Bulanan</h4>
-                  <p class="text-xs text-slate-600 mt-1">Mencetak rincian seluruh transaksi unit, status pelunasan, sisa tagihan, dan kelengkapan TAC pada bulan terpilih.</p>
-                  <div class="mt-2.5">
-                    <select id="pdfSelectMonth" class="input-clean w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs font-bold">
-                      <option value="01">Januari 2027</option>
-                      <option value="02">Februari 2027</option>
-                      <option value="03">Maret 2027</option>
-                      <option value="04">April 2027</option>
-                      <option value="05">Mei 2027</option>
-                      <option value="06">Juni 2027</option>
-                      <option value="07">Juli 2027</option>
-                      <option value="08">Agustus 2027</option>
-                      <option value="09">September 2027</option>
-                      <option value="10">Oktober 2027</option>
-                      <option value="11">November 2027</option>
-                      <option value="12">Desember 2027</option>
-                    </select>
-                  </div>
-                </div>
-                <button type="button" onclick="printSelectedMonthPDF()"
-                  class="btn-spring w-full py-2.5 px-4 rounded-xl bg-honda-red hover:bg-honda-dark text-white text-xs font-bold">
-                  Cetak / Simpan PDF Bulanan
-                </button>
-              </div>
-
-              <!-- Kartu PDF 3: Rekap Tahunan -->
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between space-y-4">
-                <div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">PDF REKAPITULASI TAHUNAN</span>
-                  <h4 class="text-sm font-extrabold text-slate-900 mt-2">3. Rekap Tahunan Jan–Des 2027</h4>
-                  <p class="text-xs text-slate-600 mt-1">Mencetak tabel rekapitulasi 12 bulan lengkap dengan perbandingan Target Unit, Realisasi Cash/Kredit, OTR, dan Piutang.</p>
-                </div>
-                <button type="button" onclick="navigateAndPrintPDF('rekap', 'Laporan Rekapitulasi Penjualan Tahunan 2027')"
-                  class="btn-spring w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-                  Cetak / Simpan PDF Tahunan
-                </button>
-              </div>
-
-              <!-- Kartu PDF 4: Monitor Piutang & TAC -->
-              <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/70 flex flex-col justify-between space-y-4">
-                <div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">PDF PENGAWASAN & AUDIT</span>
-                  <h4 class="text-sm font-extrabold text-slate-900 mt-2">4. Laporan Piutang & TAC Belum Lengkap</h4>
-                  <p class="text-xs text-slate-600 mt-1">Mencetak daftar tagihan konsumen/leasing yang belum lunas serta dokumen TAC Depan/Belakang yang belum diserahkan.</p>
-                </div>
-                <button type="button" onclick="navigateAndPrintPDF('monitor', 'Laporan Pengawasan Piutang & Dokumen TAC 2027')"
-                  class="btn-spring w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-                  Cetak / Simpan PDF Piutang & TAC
-                </button>
-              </div>
-
-              <!-- Kartu CSV Khusus Superadmin -->
-              <div id="superadminCsvCard" class="hidden p-4 rounded-2xl border border-emerald-200 bg-emerald-50/60 flex flex-col justify-between space-y-4">
-                <div>
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white">KHUSUS SUPERADMIN</span>
-                  <h4 class="text-sm font-extrabold text-slate-900 mt-2">5. Ekspor Raw Data CSV</h4>
-                  <p class="text-xs text-slate-600 mt-1">Akses eksklusif Superuser untuk mengunduh seluruh basis data mentah dalam format CSV terstruktur.</p>
-                </div>
-                <button type="button" onclick="exportAllTransactionsCSV()"
-                  class="btn-spring w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">
-                  Download Full CSV (Superadmin)
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
 
         <!-- =============================================================== -->
         <!-- TAB 6: MONITOR PIUTANG, TAC & CEK DATA                          -->
@@ -1241,7 +1145,8 @@
           <!-- Log Aktivitas Keamanan & Financial Audit Trail -->
           <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
             <div class="px-4 py-3 bg-slate-900 text-white flex items-center justify-between">
-              <h3 class="text-xs font-extrabold uppercase tracking-wider">Audit Log Aktivitas & Mutasi Keuangan</h3>
+              <button type="button" onclick="printCurrentViewAsPDF('Audit & Hak Akses')" class="no-print px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Print / PDF</button>
+<h3 class="text-xs font-extrabold uppercase tracking-wider">Audit Log Aktivitas & Mutasi Keuangan</h3>
               <span class="text-[11px] text-slate-300">100 aktivitas terbaru (immutable)</span>
             </div>
             <div class="overflow-x-auto max-h-72">
@@ -1326,10 +1231,6 @@
       <button type="button" data-tab="monthly" class="nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
         <span>Jan–Des</span>
-      </button>
-      <button type="button" data-tab="printcenter" class="nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
-        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
-        <span>PDF</span>
       </button>
       <button type="button" data-tab="security" class="nav-btn flex flex-col items-center justify-center py-1 px-2 rounded-xl text-[10px] font-bold">
         <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
@@ -1788,7 +1689,7 @@
       const titles = {
         dashboard: ['Dashboard Penjualan 2027', 'Ringkasan KPI, grafik perbandingan & performa cabang (Zona Waktu WIB)'],
         input: ['Input Transaksi Penjualan', 'Formulir pencatatan unit terjual (atomic & idempotent)'],
-        monthly: ['Laporan Penjualan Bulanan (Jan–Des 2027)', 'Rincian transaksi & rekap otomatis per bulan'],
+        monthly: ['Laporan Penjualan 2027', 'Rincian transaksi & rekap otomatis per bulan'],
         rekap: ['Rekap Tahunan & Target Cabang 2027', 'Evaluasi target vs realisasi 12 bulan'],
         printcenter: ['Cetak & PDF Laporan Resmi', 'Unduh atau cetak laporan dalam format PDF berstandar perusahaan'],
         monitor: ['Monitor Piutang, TAC & Cek Data', 'Pengawasan piutang belum lunas dan kelengkapan dokumen'],
@@ -2368,29 +2269,31 @@
     // LAPORAN BULANAN JANUARI–DESEMBER 2027
     // =========================================================================
     function renderMonthPills() {
-      const container = document.getElementById('monthPillsContainer');
-      if (!container) return;
-      const scoped = getScopedTransactions();
-      container.innerHTML = MONTHS_ID.map((m, idx) => {
-        const code = String(idx + 1).padStart(2, '0');
-        const count = scoped.filter(t => (t.tanggal || '').slice(5, 7) === code).length;
-        const active = selectedMonth === code;
-        return `
-          <button type="button" onclick="selectReportMonth('${code}')"
-            class="btn-spring px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 flex items-center gap-1.5 border ${
-              active
-                ? 'bg-honda-red text-white border-honda-red shadow-sm'
-                : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
-            }">
-            <span>${m}</span>
-            <span class="px-1.5 py-0.2 rounded-full text-[10px] ${active ? 'bg-white/25 text-white' : 'bg-slate-200 text-slate-700'}">${count}</span>
-          </button>
-        `;
-      }).join('');
+      const opts = MONTHS_FULL.map((n, i) => `<option value="${String(i + 1).padStart(2, '0')}">${n}</option>`).join('');
+      [['monthFrom', selectedMonth], ['monthTo', reportEnd()]].forEach(([id, v]) => {
+        const el = document.getElementById(id);
+        el.innerHTML = opts;
+        el.value = v;
+      });
+    }
+
+    let monthEnd = '';
+    function reportEnd() { return monthEnd > selectedMonth ? monthEnd : selectedMonth; }
+    function periodLabel() {
+      const a = MONTHS_FULL[parseInt(selectedMonth, 10) - 1], b = MONTHS_FULL[parseInt(reportEnd(), 10) - 1];
+      return (a === b ? a : `${a} s.d. ${b}`) + ' 2027';
+    }
+    function selectReportRange() {
+      const a = document.getElementById('monthFrom').value, b = document.getElementById('monthTo').value;
+      selectedMonth = a < b ? a : b;
+      monthEnd = a < b ? b : a;
+      if (document.activeElement?.id === 'monthFrom' && a > b) { selectedMonth = a; monthEnd = a; }
+      renderMonthlyReport();
     }
 
     function selectReportMonth(code) {
       selectedMonth = code;
+      monthEnd = '';
       renderMonthlyReport();
     }
 
@@ -2403,7 +2306,7 @@
 
       const list = getScopedTransactions().filter(tx => {
         const m = (tx.tanggal || '').slice(5, 7);
-        if (m !== selectedMonth) return false;
+        if (m < selectedMonth || m > reportEnd()) return false;
         if (branchFilter !== 'SEMUA' && tx.cabang !== branchFilter) return false;
         if (jenisFilter !== 'ALL' && tx.jenis !== jenisFilter) return false;
         if (q) {
@@ -2414,7 +2317,7 @@
       });
 
       const mIdx = parseInt(selectedMonth, 10) - 1;
-      document.getElementById('monthlyTableTitle').textContent = `Rincian Penjualan — ${MONTHS_FULL[mIdx]} 2027`;
+      document.getElementById('monthlyTableTitle').textContent = `Rincian Penjualan — ${periodLabel()}`;
       document.getElementById('monthlyRowCount').textContent = `${list.length} transaksi`;
 
       let uCash = 0, uKredit = 0, sumOtr = 0, sumDp = 0, sumPiutang = 0, sumLaba = 0;
@@ -2964,8 +2867,9 @@
         showToast('Akses Ditolak: Ekspor CSV hanya diizinkan untuk Superadmin (Superuser).', 'error');
         return;
       }
-      const list = getScopedTransactions().filter(t => (t.tanggal || '').slice(5, 7) === selectedMonth);
-      const mName = MONTHS_ID[parseInt(selectedMonth, 10) - 1] || selectedMonth;
+      const list = getScopedTransactions()
+        .filter(t => { const m = (t.tanggal || '').slice(5, 7); return m >= selectedMonth && m <= reportEnd(); });
+      const mName = periodLabel().replace(' 2027', '').replace(' s.d. ', '-');
       const csv = buildCSVFromTransactions(list);
       triggerFileDownload(`Laporan_Penjualan_NJS_${mName}_2027.csv`, csv, 'text/csv;charset=utf-8;');
       logAudit('EXPORT_CSV_BULANAN', `Superuser mengekspor CSV bulan ${mName} 2027`);
@@ -3240,7 +3144,7 @@
         }
 
         await saveState();
-        selectedMonth = (txObj.tanggal || '2027-01-01').slice(5, 7);
+        selectedMonth = (txObj.tanggal || '2027-01-01').slice(5, 7); monthEnd = '';
         resetTransactionForm();
         switchTab('monthly');
         showToast(`Transaksi ${txObj.id} berhasil disimpan.`, 'success');
@@ -3318,7 +3222,7 @@
       b.textContent = label;
       ref.parentNode.appendChild(b);
     };
-    addBtn(side, '10. Berkas & Tagihan');
+    addBtn(side, '9. Berkas & Tagihan');
     addBtn([...document.querySelectorAll('.nav-btn')].find(b => !b.closest('aside')), 'Berkas');
 
     const sec = document.createElement('section');
@@ -3346,6 +3250,7 @@
       const voided = (state.voidedTransactions || []).filter(t => scope === 'SEMUA' || t.cabang === scope);
 
       sec.innerHTML = `
+        <button type="button" onclick="printCurrentViewAsPDF('Berkas & Tagihan')" class="no-print px-3 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">Print / PDF</button>
         ${stale ? '<p class="p-3 rounded-xl bg-amber-100 text-amber-900 text-xs font-bold">Backup belum dibuat dalam 7 hari terakhir. Unduh di menu Keamanan.</p>' : ''}
         <div class="grid grid-cols-3 gap-2">${['0–30 hari', '31–60 hari', 'Di atas 60 hari'].map((l, i) =>
           `<div class="bg-white border rounded-xl p-3"><div class="text-xs text-slate-500">Piutang ${l}</div><div class="font-extrabold text-sm">${formatRupiah(age[i])}</div></div>`).join('')}</div>
