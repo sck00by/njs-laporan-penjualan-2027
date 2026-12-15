@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="NJS Sales 2027" />
   <meta name="description" content="Enterprise Sales Reporting System 2027 — PT Nusantara Jaya Sempurna" />
-  <title>Sistem Laporan Penjualan 2027 — PT Nusantara Jaya Sempurna (rev 15-12b)</title>
+  <title>Sistem Laporan Penjualan  — PT Nusantara Jaya Sempurna (rev 15-12j)</title>
 
   <!-- Google Fonts: Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -3393,13 +3393,15 @@
       const total = cols.some(c => c[3]) && list.length
         ? `<tbody class="total">${row(cols.map((c, i) => c[3] ? c[3](list) : i === 0 ? 'Total' : ''), 'td')}</tbody>` : '';
       return `<h3>${title}</h3><table><thead>${row(cols.map(c => c[0]), 'th')}</thead><tbody>${
-        list.map((x, n) => row(cols.map(c => e(c[1](x, n))), 'td')).join('') || `<tr><td colspan="${cols.length}">Tidak ada data.</td></tr>`
+        list.map((x, n) => row(cols.map(c => [].concat(c[1](x, n)).map(e).join('<br>')), 'td')).join('') || `<tr><td colspan="${cols.length}">Tidak ada data.</td></tr>`
       }</tbody>${total}</table>`;
     }
     const sum = f => l => l.reduce((a, x) => a + (Number(f(x)) || 0), 0);
     const M = computeTransactionMetrics;
-    const money = (label, f) => [label, x => rp(f(x)), 'r', l => rp(sum(f)(l))];
+    const num = v => Math.round(Number(v) || 0).toLocaleString('id-ID');
+    const money = (label, f) => [label, x => num(f(x)), 'r', l => num(sum(f)(l))];
     const profit = () => getRolePermissions(currentRole).canViewProfit;
+    const two = (l1, f1, l2, f2) => [l1 + '<br>' + l2, x => [num(f1(x)), num(f2(x))], 'r', l => num(sum(f1)(l)) + '<br>' + num(sum(f2)(l))];
     const laba = () => profit() ? [money('Laba Kotor', t => M(t).labaKotor)] : [];
     const no = ['No', (x, n) => n + 1];
 
@@ -3437,10 +3439,15 @@
             && (!q || [t.id, t.konsumen, t.tipeMotor, t.sales, t.leasing].join(' ').toLowerCase().includes(q));
         }).sort((x, y) => x.tanggal.localeCompare(y.tanggal));
         period = `${MONTHS_FULL[a - 1]}${a === z ? '' : ' s.d. ' + MONTHS_FULL[z - 1]} 2027, Cabang: ${b === 'SEMUA' ? 'Semua' : b}`;
-        html = table('Rincian penjualan', list, [no, ['Tanggal', t => tgl(t.tanggal)], ['No. Trx', t => t.id], ['Cabang', t => t.cabang],
-          ['Konsumen', t => t.konsumen], ['Tipe Motor', t => t.tipeMotor], ['Leasing', t => t.leasing], ['Sales', t => t.sales],
-          money('OTR', t => t.otr), money('DP Setor', t => M(t).dpSetor), money('Sisa', t => M(t).sisaTagihan), ...laba()])
-          + group('Rekap per Cabang', list, 'cabang') + group('Rekap per Leasing', list, 'leasing');
+        const box = (l, v) => `<div>${l}<b>${v}</b></div>`;
+        html = `<div class="sum">${box('Total unit', list.length)}${box('Cash', list.filter(t => t.jenis === 'CASH').length)}${box('Kredit', list.filter(t => t.jenis !== 'CASH').length)}${box('Total OTR', rp(sum(t => t.otr)(list)))}${box('DP setor', rp(sum(t => M(t).dpSetor)(list)))}${box('Sisa piutang', rp(sum(t => M(t).sisaTagihan)(list)))}</div>`
+          + table('Rincian penjualan', list, [no, ['No. Trx<br>Tanggal', t => [t.id, tgl(t.tanggal)]], ['Konsumen<br>Cabang', t => [t.konsumen, t.cabang]],
+          ['Tipe Motor<br>Program', t => [t.tipeMotor, t.program]], ['Jenis / Leasing<br>Sales', t => [t.jenis + ' / ' + t.leasing, t.sales]], money('OTR', t => t.otr),
+          two('DP PO', t => t.dpPo, 'Potongan', t => (+t.potProgram || 0) + (+t.potStck || 0) + (+t.diskon || 0)),
+          two('DP Setor', t => M(t).dpSetor, 'Pelunasan', t => t.pelunasan),
+          ['Sisa<br>Status', t => [num(M(t).sisaTagihan), M(t).statusPelunasan], 'r', l => num(sum(t => M(t).sisaTagihan)(l))],
+          ['TAC Depan<br>TAC Belakang', t => [t.tacDepan || 'BELUM', t.tacBelakang || 'BELUM']], ...laba()])
+          + `<div class="cols"><div>${group('Rekap per Cabang', list, 'cabang')}</div><div>${group('Rekap per Leasing', list, 'leasing')}</div><div>${group('Rekap per Sales', list, 'sales')}</div></div>`;
       } else if (activeTab === 'dashboard') {
         const list = getFilteredDashboardTransactions();
         const m = val('dashMonthFilter'), b = val('dashBranchFilter');
@@ -3467,26 +3474,29 @@
       const logo = document.querySelector('img[alt="Logo PT Nusantara Jaya Sempurna"]')?.src || '';
       const user = state.userProfiles?.[currentRole]?.displayName || currentRole;
       const f = document.createElement('iframe');
-      f.style.cssText = 'position:fixed;width:0;height:0;border:0';
+      f.style.cssText = 'position:fixed;left:-9999px;top:0;width:1060px;height:730px;border:0';
       document.body.appendChild(f);
       const d = f.contentDocument;
       d.open();
       d.write(`<!doctype html><title>${e(title)}</title><style>
-        @page{size:A4 landscape;margin:12mm}
-        body{font:10px Arial,sans-serif;color:#000;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+        @page{size:A4 landscape;margin:8mm}
+        .sum,.cols{display:flex;gap:8px;margin-top:6px}.sum div{flex:1;border:1px solid #444;padding:4px 6px}.sum b{display:block;font-size:12px}.cols>div{flex:1}
+        body{font:9.5px/1.2 Arial,sans-serif;color:#000;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
         header{display:flex;align-items:center;gap:16px;border-bottom:3px double #000;padding-bottom:8px}
-        header img{height:60px} h1{font-size:17px;margin:0} h2{text-align:center;font-size:14px;text-transform:uppercase;margin:12px 0 2px}
+        header img{height:46px} h1{font-size:17px;margin:0} h2{text-align:center;font-size:14px;text-transform:uppercase;margin:12px 0 2px}
         .p{text-align:center;margin:0 0 8px} h3{font-size:11px;margin:12px 0 4px;break-after:avoid}
-        table{width:100%;border-collapse:collapse} th,td{border:1px solid #444;padding:3px 5px;text-align:left;vertical-align:top}
-        th{background:#e8e8e8} .r{text-align:right;white-space:nowrap} .total td{font-weight:bold;background:#f2f2f2}
-        tr{break-inside:avoid} .ttd{display:flex;justify-content:space-between;text-align:center;margin-top:28px;break-inside:avoid}
-        .ttd div{width:180px} .ttd p{margin:56px 0 0;border-top:1px solid #000;padding-top:3px}
+        table{width:100%;border-collapse:collapse} th,td{white-space:nowrap;border:1px solid #444;padding:1px 4px;text-align:left;vertical-align:top}
+        th{background:#e8e8e8} .r{text-align:right;white-space:nowrap} .cols th,.cols td{padding:2px 4px} .total td{font-weight:bold;background:#f2f2f2}
+        tr{break-inside:avoid} .ttd{display:flex;justify-content:space-between;text-align:center;margin-top:10px;break-inside:avoid}
+        .ttd div{width:180px} .ttd div{font-size:10px} .ttd p{margin:38px 0 0;border-top:1px solid #000;padding-top:3px}
+        body{zoom:${(html.split("</tbody>")[0].match(/<tr>/g) || []).length > 6 ? 0.67 : 0.8}}
         </style><header><img src="${logo}"><div><h1>PT NUSANTARA JAYA SEMPURNA</h1>Dealer Sepeda Motor Honda</div></header>
-        <h2>${e(title)}</h2><p class="p">Periode: ${e(period)}</p>${html}
+        <h2>${e(title)}</h2><p class="p">Periode: ${e(period)} (nominal tabel dalam Rupiah)</p>${html}
         <p>Dicetak ${e(formatWIBDateTimeString())} oleh ${e(user)}</p>
         <div class="ttd"><div>Dibuat oleh<p>${e(user)}</p></div><div>Diperiksa oleh<p>&nbsp;</p></div><div>Disetujui oleh<p>&nbsp;</p></div></div>`);
       d.close();
-      setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 400);
+      setTimeout(() => {
+        f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 60000); }, 400);
     };
   })();
   </script>
